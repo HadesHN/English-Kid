@@ -1,0 +1,17 @@
+{
+  "name": "English Kids — Học tiếng Anh 3–10 tuổi",
+  "short_name": "English Kids",
+  "description": "Học từ, Phonics, truyện, luyện phát âm cho trẻ 3–10 tuổi. Chạy offline.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f0fb",
+  "theme_color": "#3b2a9e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

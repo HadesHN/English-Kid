@@ -130,6 +130,7 @@ h2.sec { font-size: 18px; margin: 26px 0 12px; color: var(--ink); }
 .opt .num { font-size: 70px; }
 .opt.ok { border-color: var(--leaf); background: #e8f7ee; }
 .opt.no { border-color: var(--redpen); animation: shake .35s; }
+.opt.no:disabled { opacity: .5; cursor: default; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
 /* Lật hình */

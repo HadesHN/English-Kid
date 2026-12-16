@@ -296,7 +296,9 @@ function UnitPage(L, n) {
 }
 
 /* ================= KẾT QUẢ ================= */
-function finish(key, stars, again) {
+/* chọn sai chữ cái liên tục: chỉ nhắc bằng lời nếu lần nhắc trước đã cách 2,5 giây (tránh nói dồn) */
+function tileNo() { if (Date.now() - GAME_FB_AT > 2500) sayGame('gTile'); }
+function finish(key, stars, again, quiet) {
   const p = me(); const before = totalStars(p);
   if (stars > (p.stars[key] || 0)) p.stars[key] = stars;
   const after = totalStars(p);
@@ -308,7 +310,11 @@ function finish(key, stars, again) {
   }
   p.last = Date.now(); save(); sfx('win');
   const msg = ['Cố lên nào!', 'Giỏi lắm!', 'Rất giỏi!', 'Xuất sắc!'][stars];
-  speak(['Good try!', 'Good job!', 'Great job!', 'Excellent!'][stars]);
+  if (!quiet) {
+    const m = fbMode();
+    if (m === 'vi') talk([{ t: ['Con cố gắng thêm nhé!', 'Giỏi lắm!', 'Con giỏi quá!', 'Xuất sắc! Con giỏi quá!'][stars], vi: true }]);
+    else speak(['Good try!', 'Good job!', 'Great job!', 'Excellent!'][stars]);
+  }
   show('Hoàn thành', `
     <div class="win">
       <div class="big-stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
@@ -378,12 +384,18 @@ function PickGame(cfg, i = 0, miss = 0) {
       if (locked) return;
       if (r.opts[+j].ok) {
         locked = true; el.classList.add('ok'); sfx('ok');
-        if (r.after) speak(r.after);
-        await wait(r.after ? 1300 : 800);
+        const H0 = H, t0 = Date.now();
+        await sayGame('gOk', null, r.after || '');
+        if (H !== H0) return;                          // con đã rời trang
+        await wait(Math.max(300, 800 - (Date.now() - t0)));
+        if (H !== H0) return;
         if (i + 1 < cfg.rounds.length) PickGame(cfg, i + 1, miss);
         else finish(cfg.key, scoreBy(miss, cfg.rounds.length), [PickGame, { ...cfg, rounds: shuffle(cfg.rounds) }]);
       } else {
         miss++; sfx('no'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no');
+        el.disabled = true;                            // không chọn lại đáp án đã sai
+        await wait(200);
+        if (!locked) sayGame(r.say ? 'gNoListen' : 'gNo', null, r.say || '');
       }
     }
   });
@@ -404,21 +416,25 @@ function Memory(its, key, picPic) {
     flip: async (j, el) => {
       const c = cards[+j];
       if (busy || c.done || open.includes(c)) return;
-      el.classList.add('up'); if (c.w) el.classList.add('w'); el.innerHTML = c.face; speak(c.it.w);
+      el.classList.add('up'); if (c.w) el.classList.add('w'); el.innerHTML = c.face;
       c.el = el; open.push(c);
-      if (open.length === 2) {
-        moves++; busy = true;
-        const [a, b] = open;
-        if (a.i === b.i) {
-          sfx('ok'); a.done = b.done = true; found++;
-          await wait(500); a.el.classList.add('done'); b.el.classList.add('done');
-          if (found === n) { await wait(600); finish(key, moves <= n + 2 ? 3 : moves <= n * 2 ? 2 : 1, [Memory, its, key, picPic]); }
-        } else {
-          await wait(1100);
-          [a, b].forEach(x => { x.el.classList.remove('up', 'w'); x.el.innerHTML = '?'; });
-        }
-        open = []; busy = false;
+      if (open.length < 2) { speak(c.it.w); return; }
+      moves++; busy = true;
+      const [a, b] = open, H0 = H, t0 = Date.now();
+      if (a.i === b.i) {
+        sfx('ok'); a.done = b.done = true; found++;
+        a.el.classList.add('done'); b.el.classList.add('done');
+        await sayGame(found === n ? 'gWin' : 'gMatch', c.it.w);
+        if (H !== H0) return;
+        if (found === n) { await wait(400); finish(key, moves <= n + 2 ? 3 : moves <= n * 2 ? 2 : 1, [Memory, its, key, picPic], true); return; }
+      } else {
+        sfx('no');
+        await sayGame('gMiss', c.it.w);
+        if (H !== H0) return;
+        await wait(Math.max(0, 1100 - (Date.now() - t0)));
+        [a, b].forEach(x => { x.el.classList.remove('up', 'w'); x.el.innerHTML = '?'; });
       }
+      open = []; busy = false;
     }
   });
 }
@@ -556,10 +572,10 @@ function Spell(its, key) {
         if (tiles[+j] === chars[need[pos]].toLowerCase()) {
           const s = $('#s' + need[pos]); s.textContent = chars[need[pos]]; s.style.opacity = 1; el.classList.add('used'); pos++;
           if (pos === need.length) {
-            sfx('ok'); speak(it.w); await wait(1300); i++;
+            sfx('ok'); const H0 = H; await sayGame('gOk', it.w); if (H !== H0) return; await wait(300); i++;
             if (i < list.length) round(); else finish(key, scoreBy(miss, list.length * 2), [Spell, its, key]);
           }
-        } else { miss++; sfx('no'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
+        } else { miss++; sfx('no'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); tileNo(); }
       }
     });
     setTimeout(() => speak(it.w, null, 0.85), 250);
@@ -686,10 +702,10 @@ function Build(words, key) {
         if (tiles[+j] === T[pos].g) {
           $('#s' + pos).textContent = T[pos].g; el.classList.add('used'); pos++;
           if (pos === T.length) {
-            sfx('ok'); speak(plain(w)); await wait(1200); i++;
+            sfx('ok'); const H0 = H; await sayGame('gOk', plain(w)); if (H !== H0) return; await wait(300); i++;
             if (i < list.length) round(); else finish(key, scoreBy(miss, list.length * 2), [Build, words, key]);
           }
-        } else { miss++; sfx('no'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
+        } else { miss++; sfx('no'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); tileNo(); }
       }
     });
     setTimeout(() => speak(plain(w), null, 0.85), 250);
@@ -750,8 +766,16 @@ function Parent() {
       <select id="vc"><option value="">Tự chọn</option>${VOICES.map(v => `<option ${v.name === s.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
       <label for="rt">Tốc độ đọc: <span id="rtv">${s.rate}</span></label>
       <input id="rt" type="range" min="0.6" max="1.1" step="0.05" value="${s.rate}">
-      <label><input id="sf" type="checkbox" ${s.sfx ? 'checked' : ''}> Âm thanh khi trả lời đúng/sai</label>
-      <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="test">🔊 Nghe thử</button><button class="btn ghost" data-on="who">Đổi bạn học</button></div>
+      <label><input id="sf" type="checkbox" ${s.sfx ? 'checked' : ''}> Âm thanh “ting” khi trả lời đúng/sai</label>
+      <label for="fb">Lời khen/nhắc khi con chơi và khi con nói</label>
+      <select id="fb">
+        <option value="auto" ${!s.fb || s.fb === 'auto' ? 'selected' : ''}>Tự động (tiếng Việt nếu máy có giọng Việt, không thì tiếng Anh)</option>
+        <option value="vi" ${s.fb === 'vi' ? 'selected' : ''}>Tiếng Việt: “Đúng rồi! Con giỏi quá!”, “Sai rồi, con chọn lại nhé”</option>
+        <option value="en" ${s.fb === 'en' ? 'selected' : ''}>Tiếng Anh: “Great job!”, “Oops! Try again.”</option>
+        <option value="off" ${s.fb === 'off' ? 'selected' : ''}>Tắt (chỉ có tiếng “ting” và chữ trên màn hình)</option>
+      </select>
+      ${viVoice() ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Việt nên lời khen/nhắc sẽ bằng tiếng Anh. Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”. iPad/iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt. Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.</div>'}
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="test">🔊 Nghe thử</button><button class="btn sun" data-on="fbtest">🔊 Nghe thử lời khen/nhắc</button><button class="btn ghost" data-on="who">Đổi bạn học</button></div>
     </div>
     <h2 class="sec">🎤 Luyện phát âm (máy nghe con nói)</h2>
     ${micShown() ? `<div class="form">
@@ -773,17 +797,8 @@ function Parent() {
         <option value="easy" ${s.micStrict === 'easy' ? 'selected' : ''}>Dễ – khen khi gần đúng</option>
         <option value="normal" ${s.micStrict === 'normal' ? 'selected' : ''}>Chuẩn</option>
       </select>
-      <label for="fb">Giọng phản hồi sau khi con nói</label>
-      <select id="fb">
-        <option value="auto" ${!s.fb || s.fb === 'auto' ? 'selected' : ''}>Tự động (tiếng Việt nếu máy có giọng Việt, không thì tiếng Anh)</option>
-        <option value="vi" ${s.fb === 'vi' ? 'selected' : ''}>Tiếng Việt: “Chính xác!”, “Chưa đúng, con nghe lại nhé”</option>
-        <option value="en" ${s.fb === 'en' ? 'selected' : ''}>Tiếng Anh: “Excellent!”, “Not quite. Listen again.”</option>
-        <option value="off" ${s.fb === 'off' ? 'selected' : ''}>Tắt (chỉ hiện chữ và tiếng “ting”)</option>
-      </select>
-      ${viVoice() ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Việt nên phản hồi sẽ bằng tiếng Anh. Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”. Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.</div>'}
       <div class="ctrl" style="justify-content:flex-start">
         <button class="btn mic" data-on="mtest">🎤 Thử micro</button>
-        <button class="btn sun" data-on="fbtest">🔊 Nghe thử phản hồi</button>
         ${ASR.local === 'downloadable' ? '<button class="btn ghost" data-on="minst">⬇️ Tải gói nhận dạng về máy</button>' : ''}
       </div>
       <div id="mres"></div>
@@ -809,7 +824,7 @@ function Parent() {
       toast(ok && ASR.local === 'available' ? 'Đã tải xong gói nhận dạng tiếng Anh.' : 'Chưa tải được. Bố mẹ thử lại khi có internet.');
       if (H.minst) redo();
     },
-    fbtest: async () => { await sayResult('ok'); await wait(300); sayResult('no', 'apple'); },
+    fbtest: async () => { await sayGame('gOk'); await wait(300); await sayGame('gNoListen', null, 'apple'); await wait(300); sayResult('ok'); },
     mclr: id => { const p = S.profiles.find(x => x.id === id); if (p) { p.say = {}; save(); redo(); } },
     who: () => { S.current = null; save(); STACK = []; go(Profiles); },
     lv: id => { const p = S.profiles.find(x => x.id === id); const i = LEVELS.findIndex(l => l.id === p.level); p.level = LEVELS[(i + 1) % 8].id; save(); redo(); },
@@ -819,11 +834,11 @@ function Parent() {
   $('#vc').onchange = e => { s.voice = e.target.value; save(); };
   $('#rt').oninput = e => { s.rate = +e.target.value; $('#rtv').textContent = s.rate; save(); };
   $('#sf').onchange = e => { s.sfx = e.target.checked; save(); };
+  $('#fb').onchange = e => { s.fb = e.target.value; save(); };
   if (micShown()) {
     $('#mm').onchange = e => { s.mic = e.target.value === 'off' ? '' : e.target.value; save(); };
     $('#ml').onchange = async e => { s.micLang = e.target.value; save(); await checkLocal(); if (H.mtest) redo(); };
     $('#ms').onchange = e => { s.micStrict = e.target.value; save(); };
-    $('#fb').onchange = e => { s.fb = e.target.value; save(); };
   }
 }
 

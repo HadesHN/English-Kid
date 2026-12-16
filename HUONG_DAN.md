@@ -80,10 +80,23 @@ Mỗi lần sửa nội dung app trên máy tính, hãy tải lại các file đ
 Phải giải một phép nhân nhỏ mới vào được, để bé không tự bấm vào. Trong đó có:
 - Kết quả học của từng bé: số hoạt động đã chơi, số sao theo từng Level, lần học gần nhất.
 - Đổi Level, xóa điểm hoặc xóa hồ sơ của bé.
-- Chọn giọng đọc, tốc độ đọc, bật/tắt âm thanh hiệu ứng.
+- Chọn giọng đọc, tốc độ đọc, bật/tắt tiếng “ting” khi trả lời đúng/sai.
+- Chọn **lời khen/nhắc**: tiếng Việt, tiếng Anh, tự động hoặc tắt; bấm **🔊 Nghe thử lời khen/nhắc** để nghe trước. Cài đặt này áp dụng cho cả trò chơi lẫn luyện phát âm.
 - Bật/tắt **🎤 Luyện phát âm**, chọn giọng chấm (Anh–Mỹ / Anh–Anh), mức chấm, thử micro, tải gói nhận dạng về máy (nếu trình duyệt hỗ trợ), xem danh sách từ mỗi bé hay đọc chưa đúng.
 
 Kết quả được lưu trong trình duyệt của máy đang dùng. Đổi máy hoặc xóa dữ liệu trình duyệt thì kết quả sẽ mất.
+
+## 🗣️ Lời khen/nhắc khi con chơi
+Trong các trò chơi, máy nói lời khen khi con làm đúng và nhắc nhẹ khi con làm sai:
+
+| Trò chơi | Làm đúng | Làm sai |
+|---|---|---|
+| **Nghe và chọn**, Nghe – chọn từ, Chọn âm | “Đúng rồi! Con giỏi quá!”, “Chính xác!”, “Tuyệt vời!”… rồi sang câu sau | “Sai rồi, con nghe lại và chọn lại nhé.” + đọc lại từ. Ô đã chọn sai bị mờ đi để con không chọn lại |
+| **Lật hình** | Đọc từ trên thẻ + “Giống nhau rồi! Giỏi quá!”; tìm hết cặp: “Xong rồi! Con làm tốt lắm!” | Đọc từ trên thẻ + “Không giống rồi, lật lại nào!” |
+| **Xếp từ**, **Chính tả** | Đọc cả từ + lời khen | “Chưa đúng, con thử chữ khác nhé.” (không nhắc dồn khi con bấm sai liên tiếp) |
+| Màn **Hoàn thành** | “Giỏi lắm!”, “Con giỏi quá!”, “Xuất sắc!” theo số sao | |
+
+Máy chưa có giọng tiếng Việt thì lời khen/nhắc bằng tiếng Anh (“Great job!”, “Oops! Try again.”). Muốn yên lặng thì chọn **Tắt** trong ⚙️: máy chỉ còn tiếng “ting” và vẫn đọc từ tiếng Anh.
 
 ## 🎤 Luyện phát âm (máy nghe bé nói)
 
@@ -120,7 +133,7 @@ Khi đọc cả câu hay cả đoạn, từ đọc đúng được tô **xanh**,
 | Đọc cả đoạn | “Con đọc đúng 14 trên 16 từ. Con luyện thêm các từ này nhé: …” | “You read 14 out of 16 words…” |
 | Không nghe thấy | “Máy chưa nghe rõ. Con nói to hơn một chút nhé.” | “I can't hear you…” |
 
-Chọn tiếng Việt, tiếng Anh hoặc tắt ở ⚙️ → *Giọng phản hồi*; bấm **🔊 Nghe thử phản hồi** để nghe trước.
+Chọn tiếng Việt, tiếng Anh hoặc tắt ở ⚙️ → *Lời khen/nhắc khi con chơi và khi con nói*; bấm **🔊 Nghe thử lời khen/nhắc** để nghe trước.
 
 **Trên điện thoại Android, app đã xử lý riêng mấy điểm:**
 - Micro bật chậm và có tiếng bíp: màn hình hiện **⏳ Chờ micro một chút…**, rồi mới đổi sang **👂 Con nói đi!** khi micro thật sự đang thu. Dặn bé đợi chữ xanh mới nói.

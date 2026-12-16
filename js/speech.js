@@ -168,7 +168,15 @@ const FB = {
     none: 'Máy chưa nghe rõ. Con nói to hơn một chút nhé.',
     read: (n, t) => `Con đọc đúng ${n} trên ${t} từ.`,
     readOk: ['Con đọc rất tốt!', 'Tuyệt vời!'],
-    practise: 'Con luyện thêm các từ này nhé:'
+    practise: 'Con luyện thêm các từ này nhé:',
+    // trò chơi chọn đáp án, xếp chữ, lật hình
+    gOk: ['Đúng rồi! Con giỏi quá!', 'Giỏi lắm!', 'Chính xác!', 'Tuyệt vời!', 'Đúng rồi!', 'Con giỏi quá!'],
+    gNo: ['Sai rồi, con chọn lại nhé.', 'Chưa đúng, con thử lại nào!', 'Chưa đúng rồi, con chọn lại nhé.'],
+    gNoListen: ['Sai rồi, con nghe lại và chọn lại nhé.', 'Chưa đúng. Con nghe lại nhé.'],
+    gTile: ['Chưa đúng, con thử chữ khác nhé.', 'Sai rồi, con chọn lại nhé.'],
+    gMatch: ['Giống nhau rồi! Giỏi quá!', 'Đúng một cặp rồi!', 'Tìm được rồi! Giỏi lắm!'],
+    gMiss: ['Chưa giống nhau, con nhớ vị trí và thử lại nhé.', 'Không giống rồi, lật lại nào!'],
+    gWin: ['Con hoàn thành rồi! Giỏi quá!', 'Xong rồi! Con làm tốt lắm!']
   },
   en: {
     ok: ['Excellent!', 'Great job!', 'Perfect!', 'Well done!'],
@@ -178,7 +186,14 @@ const FB = {
     none: "I can't hear you. Please speak a little louder.",
     read: (n, t) => `You read ${n} out of ${t} words.`,
     readOk: ['Great reading!', 'Excellent reading!'],
-    practise: "Let's practise these words:"
+    practise: "Let's practise these words:",
+    gOk: ['Yes! Well done!', 'Great job!', "That's right!", 'Excellent!', 'Super!', 'Good job!'],
+    gNo: ['Oops! Try again.', 'Not quite. Try again!', 'Try again!'],
+    gNoListen: ['Oops! Listen and try again.', 'Not quite. Listen again.'],
+    gTile: ['Not that one. Try again!', 'Oops! Try another one.'],
+    gMatch: ['A match! Well done!', 'You found a pair!', 'Great! A pair!'],
+    gMiss: ['Not a match. Try again!', 'Oops! Remember and try again.'],
+    gWin: ['You did it! Well done!', 'All done! Great job!']
   }
 };
 function viVoice() {
@@ -219,6 +234,18 @@ function sayResult(kind, model) {
   const d = FB[m], vi = m === 'vi';
   const parts = [{ t: kind === 'none' ? d.none : pick1(d[kind]), vi }];
   if ((kind === 'close' || kind === 'no') && model) parts.push({ t: model, rate: 0.8 });
+  return talk(parts);
+}
+/* Phản hồi trong trò chơi. kind: gOk | gNo | gNoListen | gTile | gMatch | gMiss | gWin
+   pre: từ tiếng Anh đọc TRƯỚC lời khen (vd. từ trên thẻ vừa lật); post: đọc SAU (vd. từ mẫu để con nghe lại).
+   Tắt phản hồi thì vẫn đọc pre/post. Trả Promise để trò chơi đợi nói xong mới sang câu. */
+let GAME_FB_AT = 0;
+function sayGame(kind, pre, post) {
+  const m = fbMode(), parts = [];
+  if (pre) parts.push({ t: pre, rate: 0.9 });
+  if (m !== 'off') parts.push({ t: pick1(FB[m][kind]), vi: m === 'vi' });
+  if (post) parts.push({ t: post, rate: 0.85 });
+  GAME_FB_AT = Date.now();
   return talk(parts);
 }
 function sayReading(level, n, total, miss) {

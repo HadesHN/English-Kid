@@ -86,6 +86,37 @@ Phải giải một phép nhân nhỏ mới vào được, để bé không tự
 
 Kết quả được lưu trong trình duyệt của máy đang dùng. Đổi máy hoặc xóa dữ liệu trình duyệt thì kết quả sẽ mất.
 
+## 🎁 Sao, xu và đổi quà
+Bấm nút **⭐ · 🪙** trên thanh trên cùng (hoặc thẻ **Nhiệm vụ hôm nay** ở trang chính) để vào **Quà của con**.
+
+- **⭐ Sao** là tiến độ học: mỗi hoạt động giữ số sao cao nhất (1–3). Sao **không bao giờ bị trừ**. Mỗi 5 ⭐ con được tặng 1 sticker.
+- **🪙 Xu** con kiếm mỗi lần học xong một bài, dùng để đổi quà:
+
+| Cách kiếm xu | Số xu |
+|---|---|
+| Học xong một bài | bằng số ⭐ của lần đó (1–3). Chơi lại cùng bài quá 3 lần trong ngày thì được ít hơn, quá 5 lần thì không được thêm |
+| Bài làm lần đầu | +2 |
+| Xong **Nhiệm vụ hôm nay** (học 3 bài bất kỳ) | +5 |
+| Huy hiệu mới | +5 (chuỗi 3/7/14/30 ngày: +10/20/30/50) |
+
+Mỗi ngày con kiếm tối đa 60 xu. Hồ sơ cũ được tặng sẵn số xu bằng số sao đã có.
+
+**Con dùng xu để:**
+- **🎁 Mở hộp quà** (10 🪙): chọn album, mở hộp, nhận một sticker bất ngờ. Có 7 album, mỗi album 12 sticker (Động vật, Biển xanh, Khu vườn, Đồ ăn ngon, Vũ trụ, Vui chơi, Thần tiên). Đủ một album thì được 🏆.
+- **🏪 Đổi quà thật** do bố mẹ đặt. Con bấm đổi thì xu bị trừ và quà chuyển sang *Chờ bố mẹ trao*.
+
+**🔥 Chuỗi ngày học:** đếm số ngày con học liên tiếp. Con được nghỉ 1 ngày mà không mất chuỗi; nghỉ 2 ngày liền thì chuỗi bắt đầu lại.
+
+**🏅 Huy hiệu:** bài học đầu tiên, 50/100/300 sao, chuỗi 3/7/14/30 ngày, 10 lần xong nhiệm vụ, sưu tầm 20/50 sticker, đủ từng album.
+
+**Bố mẹ quản lý trong ⚙️ Góc phụ huynh → 🎁 Quà thật:**
+- Thêm quà (biểu tượng, tên, giá xu) hoặc bấm một gợi ý có sẵn. Con chăm học mỗi ngày kiếm khoảng 10–20 🪙, nên quà 15–30 🪙 đổi được sau 1–2 ngày, quà lớn 60–100 🪙 sau vài tuần.
+- Khi con đổi quà: trao quà rồi bấm **✔ Đã trao**, hoặc **Hoàn xu** nếu hủy.
+- **＋10 🪙 thưởng thêm** khi con có cố gắng đặc biệt.
+- *Xóa điểm* sẽ xóa cả sao, xu, sticker và huy hiệu của con.
+
+**Lời khuyên:** nên chọn quà là trải nghiệm cùng con (đọc truyện, đi công viên) hơn đồ ăn hay đồ chơi; luôn khen cụ thể sự cố gắng của con khi trao quà; khi con đã có thói quen học thì giãn dần quà thật, để sticker và lời khen giữ hứng thú.
+
 ## 🗣️ Lời khen/nhắc khi con chơi
 Trong các trò chơi, máy nói lời khen khi con làm đúng và nhắc nhẹ khi con làm sai:
 

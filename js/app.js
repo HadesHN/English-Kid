@@ -146,7 +146,7 @@ bar.addEventListener('click', e => {
   const t = e.target.closest('[data-nav]'); if (!t) return;
   const n = t.dataset.nav;
   if (n === 'back') back(); else if (n === 'home') { STACK = []; go(me() ? Levels : Profiles); }
-  else if (n === 'book') go(StickerBook); else if (n === 'parent') go(ParentGate);
+  else if (n === 'book') go(Rewards, 'box'); else if (n === 'parent') go(ParentGate);
 });
 function go(fn, ...args) { stopSpeak(); STACK.push({ fn, args }); fn(...args); window.scrollTo(0, 0); }
 function back() { stopSpeak(); if (STACK.length > 1) STACK.pop(); const s = STACK[STACK.length - 1]; if (s) s.fn(...s.args); else Profiles(); window.scrollTo(0, 0); }
@@ -158,7 +158,7 @@ function show(title, html, handlers = {}, opt = {}) {
     (STACK.length > 1 ? `<button class="ibtn" data-nav="back" aria-label="Quay lại">◀</button>` : '') +
     `<h1>${esc(title)}</h1>` +
     (p && !opt.noProfile ? `<button class="ibtn me" data-nav="home" aria-label="Về trang chính">${p.avatar} ${esc(p.name)}</button>
-      <button class="ibtn stars" data-nav="book" aria-label="Sổ sticker">⭐ ${totalStars(p)}</button>` : '') +
+      <button class="ibtn stars" data-nav="book" aria-label="Quà của con: sao, xu, sticker">⭐ ${totalStars(p)} · 🪙 ${rw(p).coins}</button>` : '') +
     `<button class="ibtn" data-nav="parent" aria-label="Góc phụ huynh">⚙️</button>`;
   app.innerHTML = html;
 }
@@ -206,12 +206,13 @@ function Levels() {
   const p = me(); if (!p) return Profiles();
   show('Chọn Level', `
     <p class="lead">Chào ${esc(p.name)}! Hôm nay mình học gì nhỉ?</p>
+    <div class="grid wide">${missionCard(p)}</div>
     <div class="grid">
       ${LEVELS.map(l => `<button class="tile cover ${l.id === p.level ? 'mine' : ''}" style="--c:${l.color}" data-on="open" data-arg="${l.id}">
         <span class="ico">${l.icon}</span>
         <span class="label"><b>${l.id} · ${l.name}</b><small>${l.age} tuổi · ${l.vi} · ⭐ ${levelStars(l.id)}</small></span>
       </button>`).join('')}
-    </div>`, { open: L => go(LevelPage, L) });
+    </div>`, { open: L => go(LevelPage, L), rewards: () => go(Rewards, 'box') });
 }
 
 function LevelPage(L) {
@@ -299,15 +300,10 @@ function UnitPage(L, n) {
 /* chọn sai chữ cái liên tục: chỉ nhắc bằng lời nếu lần nhắc trước đã cách 2,5 giây (tránh nói dồn) */
 function tileNo() { if (Date.now() - GAME_FB_AT > 2500) sayGame('gTile'); }
 function finish(key, stars, again, quiet) {
-  const p = me(); const before = totalStars(p);
+  const p = rw(me()); const before = totalStars(p), isNew = !(key in p.stars);
   if (stars > (p.stars[key] || 0)) p.stars[key] = stars;
   const after = totalStars(p);
-  let got = '';
-  const should = Math.min(STICKERS.length, Math.floor(after / 5));
-  while (p.stickers.length < should) {
-    const s = shuffle(STICKERS.filter(x => !p.stickers.includes(x)))[0];
-    p.stickers.push(s); got = s;
-  }
+  const R = earnRewards(p, key, stars, isNew);
   p.last = Date.now(); save(); sfx('win');
   const msg = ['Cố lên nào!', 'Giỏi lắm!', 'Rất giỏi!', 'Xuất sắc!'][stars];
   if (!quiet) {
@@ -319,10 +315,10 @@ function finish(key, stars, again, quiet) {
     <div class="win">
       <div class="big-stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
       <h2>${msg}</h2>
-      <p class="lead">${after > before ? `+${after - before} ⭐ · ` : ''}Tổng cộng ${after} ⭐</p>
-      ${got ? `<div class="newsticker"><span>${got}</span> Con nhận được sticker mới!</div>` : `<p class="lead">Còn ${5 - after % 5} ⭐ nữa là có sticker mới.</p>`}
-      <div class="ctrl"><button class="btn ghost" data-on="again">↻ Chơi lại</button><button class="btn" data-on="next">Tiếp tục</button></div>
-    </div>`, { again: () => { STACK.pop(); go(...again); }, next: () => back() });
+      <p class="lead">${after > before ? `+${after - before} ⭐ · ` : ''}Tổng cộng ${after} ⭐${R.free.length ? '' : ` · còn ${5 - after % 5} ⭐ nữa được tặng sticker`}</p>
+      ${rewardWinHtml(R, p)}
+      <div class="ctrl"><button class="btn ghost" data-on="again">↻ Chơi lại</button>${p.coins >= BOX_COST ? '<button class="btn sun" data-on="gift">🎁 Mở quà</button>' : ''}<button class="btn" data-on="next">Tiếp tục</button></div>
+    </div>`, { again: () => { STACK.pop(); go(...again); }, next: () => back(), gift: () => { STACK.pop(); go(Rewards, 'box'); } });
 }
 const scoreBy = (miss, n) => miss <= Math.max(1, n * 0.15) ? 3 : miss <= n * 0.5 ? 2 : 1;
 
@@ -731,10 +727,7 @@ function HfwPage(L, ci) {
 /* ================= SỔ STICKER ================= */
 function StickerBook() {
   const p = me(); if (!p) return Profiles();
-  const t = totalStars(p);
-  show('Sổ sticker', `
-    <p class="lead">Mỗi 5 ⭐ con được một sticker mới. Con đang có ${t} ⭐ và ${p.stickers.length}/${STICKERS.length} sticker.</p>
-    <div class="book">${STICKERS.map((_, i) => p.stickers[i] ? `<div class="got">${p.stickers[i]}</div>` : '<div>?</div>').join('')}</div>`);
+  Rewards('album');                     // sổ sticker cũ → album trong màn Quà của con
 }
 
 /* ================= GÓC PHỤ HUYNH ================= */
@@ -753,12 +746,13 @@ function Parent() {
   const s = S.settings;
   const rows = S.profiles.map(p => {
     const per = LEVELS.map(l => { const ks = Object.keys(p.stars).filter(k => k.startsWith(l.id + '|')); return ks.length ? `${l.id}: ${ks.length} hđ / ${levelStars(l.id, p)}⭐` : ''; }).filter(Boolean).join('<br>') || '—';
-    return `<tr><td>${p.avatar} <b>${esc(p.name)}</b></td><td>${p.level}</td><td>${totalStars(p)} ⭐ · ${p.stickers.length} sticker</td><td>${per}</td><td>${new Date(p.last).toLocaleDateString('vi-VN')}</td>
+    return `<tr><td>${p.avatar} <b>${esc(p.name)}</b></td><td>${p.level}</td><td>${totalStars(p)} ⭐ · ${rw(p).coins} 🪙 · ${p.stickers.length} sticker · 🔥 ${streak(p)}</td><td>${per}</td><td>${new Date(p.last).toLocaleDateString('vi-VN')}</td>
       <td><button class="mini" data-on="lv" data-arg="${p.id}">Đổi level</button> <button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm</button> <button class="mini" data-on="del" data-arg="${p.id}">Xóa bạn</button></td></tr>`;
   }).join('');
   show('Góc phụ huynh', `
     <h2 class="sec">Kết quả học</h2>
     ${S.profiles.length ? `<div style="overflow-x:auto"><table class="prog"><tr><th>Bạn học</th><th>Level</th><th>Tổng</th><th>Đã chơi (hoạt động / sao)</th><th>Lần cuối</th><th></th></tr>${rows}</table></div>` : '<p class="lead">Chưa có bạn học nào.</p>'}
+    ${parentRewardsHtml()}
     <h2 class="sec">Giọng đọc</h2>
     <div class="form">
       ${VOICES.length ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Anh. Trên Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → English (United Kingdom/United States). Sau đó mở lại app. Nên dùng Chrome hoặc Edge.</div>'}
@@ -828,7 +822,8 @@ function Parent() {
     mclr: id => { const p = S.profiles.find(x => x.id === id); if (p) { p.say = {}; save(); redo(); } },
     who: () => { S.current = null; save(); STACK = []; go(Profiles); },
     lv: id => { const p = S.profiles.find(x => x.id === id); const i = LEVELS.findIndex(l => l.id === p.level); p.level = LEVELS[(i + 1) % 8].id; save(); redo(); },
-    reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao và sticker của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.stickers = []; save(); redo(); } },
+    reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao, xu, sticker và huy hiệu của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.stickers = []; p.coins = 0; p.freeSt = 0; p.badges = []; p.days = {}; p.mission = {}; p.redeem = []; save(); redo(); } },
+    ...parentRewardsHandlers(),
     del: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa bạn học ${p.name} và toàn bộ kết quả? Không khôi phục được.`)) { S.profiles = S.profiles.filter(x => x.id !== id); if (S.current === id) S.current = null; save(); redo(); } }
   }, { noProfile: true });
   $('#vc').onchange = e => { s.voice = e.target.value; save(); };

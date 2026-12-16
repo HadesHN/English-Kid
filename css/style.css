@@ -271,3 +271,49 @@ table.prog th { background: #ece9fb; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Thưởng sao – đổi quà (1.5) ===== */
+.missioncard { border: 3px solid var(--sun); background: #fffaf0; }
+.missioncard.ok { border-color: var(--leaf); background: #effaf3; }
+.dots { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 6px; }
+.dots i { width: 26px; height: 26px; border-radius: 50%; border: 2px dashed #cfc8f2; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; background: #fff; }
+.dots i.on { border: 2px solid var(--leaf); background: var(--leaf); color: #fff; }
+.earn { margin: 6px 0 4px; }
+.coinpop { display: inline-block; font-size: 38px; font-weight: 800; color: #b7791f; animation: pop .6s .7s both; }
+.mission { margin: 8px auto; padding: 8px 14px; border-radius: 14px; background: #fff; border: 2px solid #eee7c6; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mission.ok { border-color: var(--leaf); }
+.newbadge { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--ink-soft); border-radius: 20px; padding: 8px 18px; margin: 8px 4px; }
+.newbadge span { font-size: 40px; }
+.wallet { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 12px; }
+.wallet span { background: #fff; border: 2px solid #e6e1f7; border-radius: 14px; padding: 8px 14px; font-size: 18px; }
+.wallet b { color: var(--ink); font-size: 22px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs button { border: 2px solid #cfc8f2; background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 16px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.albpick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.albpick .chip { padding: 6px 12px; cursor: pointer; font-size: 15px; }
+.bar .ibtn.stars { white-space: nowrap; }
+.albpick .chip.on { background: var(--sun); border-color: #e0a800; }
+.albpick .chip:disabled { opacity: .55; cursor: default; }
+.boxwrap { text-align: center; margin: 10px 0; }
+.giftbox { font-size: 120px; line-height: 1.1; width: 190px; height: 190px; border-radius: 40px; border: 4px dashed var(--sun); background: #fffaf0; cursor: pointer; animation: pulse 1.6s infinite; }
+.giftbox:disabled { animation: none; opacity: .5; cursor: default; }
+.giftbox.shake { animation: shake .25s infinite; opacity: 1; }
+.giftbox.opened { animation: pop .6s both; border-style: solid; background: #fff; opacity: 1; }
+.book.small { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.book.small div { font-size: 34px; }
+.sec small { font-size: 15px; color: var(--muted); font-weight: 600; }
+.tile.shop:disabled { opacity: .55; }
+.badges { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.badge { background: #fff; border: 2px dashed #d9d4ee; border-radius: 16px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.badge span { font-size: 40px; filter: grayscale(1); opacity: .5; }
+.badge.on { border: 3px solid var(--sun); color: var(--text); }
+.badge.on span { filter: none; opacity: 1; }
+.badge small { font-size: 13px; }
+.how { margin-top: 18px; background: #fff; border-radius: 14px; padding: 10px 14px; border: 1px solid #e6e1f7; }
+.how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.prow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dashed #e6e1f7; }
+.addrw { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.addrw input[type=text] { flex: 1 1 180px; }
+.addrw input[type=number] { width: 90px; }
+.ideas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

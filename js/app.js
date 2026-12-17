@@ -201,6 +201,7 @@ function redo() { const s = STACK[STACK.length - 1]; stopSpeak(); s.fn(...s.args
 function show(title, html, handlers = {}, opt = {}) {
   H = handlers;
   const p = me();
+  bar.classList.toggle('sub', STACK.length > 1);
   bar.innerHTML =
     (STACK.length > 1 ? `<button class="ibtn" data-nav="back" aria-label="Quay lại">◀</button>` : '') +
     `<h1>${esc(title)}</h1>` +
@@ -284,7 +285,10 @@ function LevelPage(L, home = false) {
     html += pathCard(L) + reviewCard(L);
     h.step = () => runStep(L); h.review = () => startReview(L);
     html += `<div class="grid wide homerow">${missionCard(P)}</div>
+      <h2 class="sec">🖼️ Học qua tranh</h2>
+      <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button></div>
       <h2 class="sec">📚 Bài học của con</h2>`;
+    h.body = () => go(BodyHome);
     h.rewards = () => go(Rewards, 'box');
     h.others = () => go(OtherLevels);
   }
@@ -1115,7 +1119,7 @@ function Parent() {
   const rows = S.profiles.map(p => {
     const per = LEVELS.map(l => { const ks = Object.keys(p.stars).filter(k => k.startsWith(l.id + '|')); return ks.length ? `${l.id}: ${ks.length} hđ / ${levelStars(l.id, p)}⭐` : ''; }).filter(Boolean).join('<br>') || '—';
     return `<tr><td>${p.avatar} <b>${esc(p.name)}</b></td><td>${p.level}</td><td>${totalStars(p)} ⭐ · ${rw(p).coins} 🪙 · ${p.stickers.length} sticker · 🔥 ${streak(p)}</td><td>${per}</td><td>${new Date(p.last).toLocaleDateString('vi-VN')}</td>
-      <td><button class="mini" data-on="lv" data-arg="${p.id}">Đổi level</button> <button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm</button> <button class="mini" data-on="del" data-arg="${p.id}">Xóa bạn</button></td></tr>`;
+      <td><select class="lvsel" data-lv="${p.id}" aria-label="Level của ${esc(p.name)}">${LEVELS.map(l => `<option value="${l.id}" ${l.id === p.level ? 'selected' : ''}>${l.id} · ${esc(l.name)}</option>`).join('')}</select> <button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm</button> <button class="mini" data-on="del" data-arg="${p.id}">Xóa bạn</button></td></tr>`;
   }).join('');
   show('Góc phụ huynh', `
     <h2 class="sec">Kết quả học</h2>
@@ -1193,11 +1197,14 @@ function Parent() {
     mclr: id => { const p = S.profiles.find(x => x.id === id); if (p) { p.say = {}; save(); redo(); } },
     pin: () => go(PinSetup, true),
     who: () => { S.current = null; save(); STACK = []; go(Profiles); },
-    lv: id => { const p = S.profiles.find(x => x.id === id); const i = LEVELS.findIndex(l => l.id === p.level); p.level = LEVELS[(i + 1) % 8].id; save(); redo(); },
     reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao, xu, sticker và huy hiệu của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.weak = {}; p.wk = {}; p.certs = {}; p.stickers = []; p.coins = 0; p.freeSt = 0; p.badges = []; p.days = {}; p.mission = {}; p.redeem = []; save(); redo(); } },
     ...parentRewardsHandlers(),
     del: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa bạn học ${p.name} và toàn bộ kết quả? Không khôi phục được.`)) { S.profiles = S.profiles.filter(x => x.id !== id); if (S.current === id) S.current = null; save(); redo(); } }
   }, { noProfile: true });
+  app.querySelectorAll('[data-lv]').forEach(el => el.onchange = () => {
+    const p = S.profiles.find(x => x.id === el.dataset.lv);
+    p.level = el.value; save(); toast(`${p.name} học ${el.value} từ bây giờ`); redo();
+  });
   $('#vc').onchange = e => { s.voice = e.target.value; save(); };
   $('#rt').oninput = e => { s.rate = +e.target.value; $('#rtv').textContent = s.rate; save(); };
   $('#sf').onchange = e => { s.sfx = e.target.checked; save(); };

@@ -1,9 +1,9 @@
 /* Service worker: lưu sẵn toàn bộ app để chạy offline khi đã cài lên điện thoại.
    Khi sửa nội dung app: nên tăng số phiên bản ở VERSION và ?v= trong index.html (cả danh sách FILES bên dưới). */
-const VERSION = 'englishkids-2.2';
+const VERSION = 'englishkids-2.3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './css/style.css?v=2.2', './js/data.js?v=2.2', './js/stories.js?v=2.2', './js/speech.js?v=2.2', './js/rewards.js?v=2.2', './js/tabs.js?v=2.2', './js/app.js?v=2.2', './js/songs.js?v=2.2', './js/native.js?v=2.2',
+  './css/style.css?v=2.3', './js/data.js?v=2.3', './js/stories.js?v=2.3', './js/speech.js?v=2.3', './js/rewards.js?v=2.3', './js/tabs.js?v=2.3', './js/body.js?v=2.3', './js/app.js?v=2.3', './js/songs.js?v=2.3', './js/native.js?v=2.3',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {

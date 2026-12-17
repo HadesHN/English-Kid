@@ -376,3 +376,49 @@ table.prog th { background: #ece9fb; color: var(--ink); }
 }
 .otherwarn b { font-size: 19px; }
 .otherwarn span { color: var(--muted); font-size: 15px; }
+/* ====== 1.9: học tiếp, ôn tập, gợi ý ====== */
+.nextcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:16px;border:0;border-radius:24px;background:#3b2a9e;color:#fff;text-align:left;font:inherit;box-shadow:0 5px 0 #271a75}
+button.nextcard{cursor:pointer}
+button.nextcard:active{transform:translateY(3px);box-shadow:0 2px 0 #271a75}
+.nextcard.review{background:#fff1c2;color:#2b2350;box-shadow:0 5px 0 #e8c65a}
+.nextcard.done{background:#2e8b57;box-shadow:0 5px 0 #1f6440}
+.nico{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff;font-size:34px}
+.ntext{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ntext b{font-size:21px;line-height:1.2}
+.ntext em{font-style:normal;font-size:15px;opacity:.9}
+.ntext small{font-size:13px;opacity:.85}
+.ngo{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ffc93c;color:#2b2350;font-size:20px}
+.prog-bar{display:block;width:100%;height:8px;margin-top:6px;border-radius:99px;background:rgba(123,108,246,.22);overflow:hidden}
+.nextcard .prog-bar{background:rgba(255,255,255,.25)}
+.prog-bar i{display:block;height:100%;border-radius:99px;background:#4caf50}
+.nextcard .prog-bar i{background:#ffc93c}
+.opt.hint{outline:5px solid #ffc93c;outline-offset:3px;animation:hintpulse 1s ease-in-out infinite}
+@keyframes hintpulse{50%{transform:scale(1.06)}}
+.retry{margin:0;padding:6px 16px;border-radius:99px;background:#fff1c2;color:#2b2350;font-weight:600}
+@media (prefers-reduced-motion:reduce){.opt.hint{animation:none}}
+
+/* ====== 2.0: xếp câu, giấy khen, báo cáo tuần ====== */
+.sent{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(720px,100%)}
+.sslot{min-width:52px;min-height:50px;padding:8px 12px;display:grid;place-items:center;border-radius:14px;border:3px dashed #b9b0ee;font-size:22px;font-weight:600;color:#2b2350}
+.sslot.full{border-style:solid;border-color:#4caf50;background:#eaf7ea}
+.tilebtn.wordtile{width:auto;min-width:56px;padding:0 16px;font-size:22px}
+.tilebtn.wordtile.hint{outline:5px solid #ffc93c;outline-offset:2px}
+.cert{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(420px,100%);padding:26px 20px;border-radius:28px;background:#fffaf0;border:6px double #e0a800;text-align:center;color:#2b2350;box-shadow:0 6px 0 #f0dfa0}
+.cert .certico{font-size:84px;line-height:1}
+.cert small{letter-spacing:.25em;font-weight:700;color:#9a7400}
+.cert b{font-size:28px}
+.cert p{margin:0;font-size:18px;line-height:1.5}
+.cert.try{border:4px solid #b9b0ee;background:#fff;box-shadow:0 6px 0 #e0dbf7}
+.week{margin:0 0 14px;padding:16px;border-radius:20px;background:#fff;border:2px solid #e0dbf7;color:#2b2350}
+.week>b{font-size:19px}
+.week p{margin:12px 0 0;font-size:15px;line-height:1.5}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.wdays span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.wdays i{display:grid;place-items:center;width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;background:#f0edfb;font-style:normal;font-weight:700;color:#fff}
+.wdays span.on i{background:#2e8b57}
+.wstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wstats span{display:flex;flex-direction:column;padding:8px 10px;border-radius:14px;background:#f6f4fd;font-size:13px}
+.wstats b{font-size:21px}
+
+/* ====== 2.1 ====== */
+.opt.txt.ans-opt{font-size:18px;line-height:1.35;height:auto;min-height:64px;padding:12px;aspect-ratio:auto}

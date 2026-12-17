@@ -445,17 +445,23 @@ function markSpans(scope, ok) {
   if (!scope) return;
   scope.querySelectorAll('.w').forEach((s, i) => { s.classList.remove('good', 'miss'); if (i < ok.length) s.classList.add(ok[i] ? 'good' : 'miss'); });
 }
-function SpeakGame(list, key, opt = {}) {
+function SpeakGame(list, key, opt = {}, st) {
   const gate = micGate(); if (gate) return MicGate(gate);
   const L = key.split('|')[0], strict = strictFor(L);
   const all = list.filter(x => x && x.w);
-  const its = opt.keep ? all.slice(0, opt.max || 99) : pickN(all, Math.min(opt.max || 8, all.length));
-  let i = 0, passed = 0;
+  st = st || { its: opt.keep ? all.slice(0, opt.max || 99) : pickN(all, Math.min(opt.max || 8, all.length)), i: 0, passed: 0 };
+  keep(SpeakGame, list, key, opt, st);
+  const its = st.its;
+  const done = () => {
+    if (!st.passed) { toast('Con thử nói đúng ít nhất 1 từ để nhận sao nhé'); return back(); }
+    finish(key, st.passed / its.length >= 0.85 ? 3 : st.passed / its.length >= 0.5 ? 2 : 1, [SpeakGame, list, key, opt]);
+  };
   const step = () => {
-    const it = its[i], long = spWords(it.w).length > 2;
+    if (st.i >= its.length) return done();
+    const it = its[st.i], long = spWords(it.w).length > 2;
     let tries = 0, busy = false, lastPass = false;
     const view = (state, res) => {
-      show(`${opt.title || 'Luyện phát âm'} ${i + 1}/${its.length}`, `
+      show(`${opt.title || 'Luyện phát âm'} ${st.i + 1}/${its.length}`, `
         <div class="stage">
           <div class="card">
             ${it.p ? `<div class="pic" data-on="model">${it.p}</div>` : ''}
@@ -468,15 +474,11 @@ function SpeakGame(list, key, opt = {}) {
             ${(state === 'res' && !lastPass) || state === 'err' ? '<button class="btn ghost" data-on="next">Bỏ qua ▶</button>' : ''}
           </div>
           ${resHtml(state, res, opt)}
-          <span class="count">${'●'.repeat(i)}${'○'.repeat(its.length - i)}</span>
+          <span class="count">${'●'.repeat(st.i)}${'○'.repeat(its.length - st.i)}</span>
         </div>`, h);
       if (res && res.ok) markSpans($('.ptext'), res.ok);
     };
-    const advance = () => {
-      i++;
-      if (i < its.length) step();
-      else finish(key, passed / its.length >= 0.85 ? 3 : passed / its.length >= 0.5 ? 2 : 1, [SpeakGame, list, key, opt]);
-    };
+    const advance = () => { st.i++; step(); };
     const h = {
       model: () => { stopListen(); speak(it.w, null, long ? 0.9 : 0.85); },
       word: (w, el) => { el.classList.add('say'); speak(w, () => el.classList.remove('say'), 0.85); },
@@ -495,7 +497,7 @@ function SpeakGame(list, key, opt = {}) {
         view('res', res);
         if (long) recordLine(spWords(it.w).filter(w => !/^\d+$/.test(w)), res.ok);
         if (lastPass) {
-          sfx('ok'); passed++;
+          sfx('ok'); st.passed++;
           if (!long) recordSay(it.w, tries === 1);
           const t0 = Date.now();
           await sayResult(res.level === 'ok' ? 'ok' : 'pass');

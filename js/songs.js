@@ -181,7 +181,8 @@ function SongList() {
 }
 function SongPage(idx) {
   const s = SONGS[idx], lines = s.lines.map(parseLine), key = `SONG|${s.id}`;
-  let slow = false;
+  let slow = false, heard = false;
+  const got = () => { heard = true; };
   const bpm = () => s.bpm * (slow ? 0.75 : 1);
   const all = f => lines.flatMap((_, i) => f(i));
   const lineHtml = (l, i) => {
@@ -191,7 +192,7 @@ function SongPage(idx) {
   };
   const read = () => {
     stopSong(); stopSpeak();
-    speakSeq(lines.map(l => l.plain), () => app.querySelectorAll('.sline').forEach(el => el.classList.remove('on')),
+    speakSeq(lines.map(l => l.plain), () => got() || app.querySelectorAll('.sline').forEach(el => el.classList.remove('on')),
       i => app.querySelectorAll('.sline').forEach((el, j) => el.classList.toggle('on', j === i)));
   };
   show(s.title, `
@@ -212,14 +213,14 @@ function SongPage(idx) {
       <p class="cap">Chạm vào một câu để nghe riêng câu đó. “Con tự hát”: nhạc nhỏ, chữ sáng đến đâu con hát đến đó.</p>
       <button class="btn" data-on="done">✔ Con hát xong rồi</button>
     </div>`, {
-    listen: () => playSteps(lines, all(i => [{ i, vol: 0.22 }]), bpm()),
-    echo: () => playSteps(lines, all(i => [{ i, vol: 0.22 }, { i, vol: 0.06, you: true }]), bpm()),
-    karaoke: () => playSteps(lines, all(i => [{ i, vol: 0.07, you: true }]), bpm()),
+    listen: () => playSteps(lines, all(i => [{ i, vol: 0.22 }]), bpm(), got),
+    echo: () => playSteps(lines, all(i => [{ i, vol: 0.22 }, { i, vol: 0.06, you: true }]), bpm(), got),
+    karaoke: () => playSteps(lines, all(i => [{ i, vol: 0.07, you: true }]), bpm(), got),
     one: i => playSteps(lines, [{ i: +i, vol: 0.22 }], bpm()),
     read,
     stop: () => { stopSpeak(); const t = $('#turn'); if (t) t.textContent = ''; },
     speed: (_, el) => { slow = !slow; stopSpeak(); el.textContent = slow ? '🐢 Tốc độ chậm' : '🐰 Tốc độ thường'; },
     vi: (_, el) => { const off = $('.slines').classList.toggle('novi'); el.textContent = off ? '🇻🇳 Hiện nghĩa' : '🇻🇳 Ẩn nghĩa'; },
-    done: () => finish(key, 3, [SongPage, idx])
+    done: () => heard ? finish(key, 3, [SongPage, idx]) : toast('Con nghe hoặc hát hết bài một lần đã nhé')
   });
 }

@@ -212,6 +212,7 @@ function viVoice() {
 function fbMode() {                    // 'vi' | 'en' | 'off'
   const f = (typeof S !== 'undefined' && S.settings.fb) || 'auto';
   if (f === 'off' || f === 'en') return f;
+  if (typeof isTeen === 'function' && isTeen()) return 'en';   // học sinh lớp 6+: khen bằng tiếng Anh, không "Con giỏi quá"
   return viVoice() ? 'vi' : 'en';
 }
 /* nói lần lượt các phần [{t, vi:true|false, rate}] — trả Promise; dừng nếu có lệnh nói/dừng khác */

@@ -10,7 +10,14 @@ const LEVELS = [
   { id: 'L5', name: 'Phonics Explorers 2', vi: 'Lớp 2', age: 7, icon: '🚀', color: '#7b6cf6', kind: 'phonics' },
   { id: 'L6', name: 'Movers 1', vi: 'Lớp 3', age: 8, icon: '🧭', color: '#3a86ff', kind: 'vocab' },
   { id: 'L7', name: 'Movers 2', vi: 'Lớp 4', age: 9, icon: '🗺️', color: '#e85d75', kind: 'vocab' },
-  { id: 'L8', name: 'Flyers', vi: 'Lớp 5', age: 10, icon: '✈️', color: '#0f9b8e', kind: 'vocab' }
+  { id: 'L8', name: 'Flyers', vi: 'Lớp 5', age: 10, icon: '✈️', color: '#0f9b8e', kind: 'vocab' },
+  { id: 'L9', name: 'Bridge', vi: 'Lớp 6', age: 11, icon: '🌉', color: '#2d4a6b', kind: 'teen' },
+  { id: 'L10', name: 'Key', vi: 'Lớp 7', age: 12, icon: '🔑', color: '#3b5b7a', kind: 'teen' },
+  { id: 'L11', name: 'Preliminary 1', vi: 'Lớp 8', age: 13, icon: '📘', color: '#35606b', kind: 'teen' },
+  { id: 'L12', name: 'Preliminary 2', vi: 'Lớp 9', age: 14, icon: '🎯', color: '#4a4f7a', kind: 'teen' },
+  { id: 'L13', name: 'Upper 1', vi: 'Lớp 10', age: 15, icon: '🧠', color: '#2f5d50', kind: 'teen' },
+  { id: 'L14', name: 'Upper 2', vi: 'Lớp 11', age: 16, icon: '🌐', color: '#5a4a6b', kind: 'teen' },
+  { id: 'L15', name: 'Graduation', vi: 'Lớp 12', age: 17, icon: '🎓', color: '#6b3f3f', kind: 'teen' }
 ];
 
 /* ---- L1–L3: "từ|hình" · hình = emoji; "|#màu|c" ô màu; "|số|n" số; "|tên|s" hình khối ---- */

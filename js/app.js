@@ -35,7 +35,7 @@ function voice() {
     VOICES.find(v => /en[-_](GB|US)/i.test(v.lang)) || VOICES[0] || null;
 }
 let speakToken = 0;
-function speak(text, onend, rate) {
+function speak(text, onend, rate, pitch) {
   const tok = ++speakToken;
   const done = () => { if (tok === speakToken && onend) onend(); };
   if (!('speechSynthesis' in window)) { setTimeout(done, 600); return; }
@@ -45,6 +45,7 @@ function speak(text, onend, rate) {
   const u = new SpeechSynthesisUtterance(clean);
   const v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
   u.rate = (rate || 1) * S.settings.rate;
+  if (pitch) u.pitch = pitch;
   let fired = false;
   const fin = () => { if (fired) return; fired = true; clearTimeout(guard); done(); };
   // Android/Chrome đôi khi không báo onend → tự kết thúc sau thời gian dự kiến
@@ -131,7 +132,7 @@ function items(str) {   // "word|x|type" -> {w,p,t}
 function items2(str) {  // "word|nghĩa|emoji" -> {w,m,p}
   return str.split(',').map(s => { const [w, m, p] = s.split('|'); return { w, m, p: p || '' }; });
 }
-const unitsOf = L => (VOCAB[L] || VOCAB2[L] || []).map(([name, s], i) => ({ n: i + 1, name, items: VOCAB[L] ? items(s) : items2(s) }));
+const unitsOf = L => TEEN[L] ? TEEN[L].map((u, i) => ({ n: i + 1, name: u.name, items: u.words })) : (VOCAB[L] || VOCAB2[L] || []).map(([name, s], i) => ({ n: i + 1, name, items: VOCAB[L] ? items(s) : items2(s) }));
 
 /* từ điển hình cho truyện */
 const EMO = {};
@@ -202,6 +203,7 @@ function show(title, html, handlers = {}, opt = {}) {
   H = handlers;
   const p = me();
   bar.classList.toggle('sub', STACK.length > 1);
+  document.body.classList.toggle('teen', isTeen());
   bar.innerHTML =
     (STACK.length > 1 ? `<button class="ibtn" data-nav="back" aria-label="Quay lại">◀</button>` : '') +
     `<h1>${esc(title)}</h1>` +
@@ -284,10 +286,11 @@ function LevelPage(L, home = false) {
   if (home) {
     html += pathCard(L) + reviewCard(L);
     h.step = () => runStep(L); h.review = () => startReview(L);
-    html += `<div class="grid wide homerow">${missionCard(P)}</div>
+    if (l.kind === 'teen') { html += srsCard(L); h.srs = () => go(SrsReview, L); }
+    html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : `
       <h2 class="sec">🖼️ Học qua tranh</h2>
       <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button></div>
-      <h2 class="sec">📚 Bài học của con</h2>`;
+      <h2 class="sec">📚 Bài học của con</h2>`);
     h.body = () => go(BodyHome);
     h.rewards = () => go(Rewards, 'box');
     h.others = () => go(OtherLevels);
@@ -297,7 +300,7 @@ function LevelPage(L, home = false) {
     html += `<div class="grid"><button class="tile mictile" data-on="hard"><span class="ico">🎤</span><b>Từ con cần luyện lại</b><small>${hard.slice(0, 4).map(esc).join(' · ')}${hard.length > 4 ? '…' : ''}</small></button></div>`;
     h.hard = () => go(SpeakGame, hard.map(w => ({ w, p: EMO[w] || '' })), `${L}|hard|say`, { model: 'auto', max: 8, title: 'Luyện lại' });
   }
-  if (l.kind === 'words' || l.kind === 'vocab') {
+  if (l.kind === 'words' || l.kind === 'vocab' || l.kind === 'teen') {
     html += `<div class="grid wide">${unitsOf(L).map(u => {
       const steps = unitSteps(L, u.n), done = steps.filter(k => k in P.stars).length;
       const pv = u.items.slice(0, 3).map(i => i.t === 'e' || !i.t ? i.p : (i.t === 'c' ? '🎨' : i.t === 'n' ? '🔢' : '🔷')).join(' ');
@@ -355,6 +358,7 @@ function UnitPage(L, n) {
     ['quiz', '❓', 'Đố nghĩa', 'Chọn nghĩa đúng'],
     ['spell', '✍️', 'Chính tả', 'Nghe và xếp chữ cái']
   ];
+  if (l.kind === 'teen') return TeenUnit(L, n);
   const story = l.kind === 'words' ? BIGBOOK.find(b => b.level === L && b.unit === n) : null;
   const read = l.kind === 'vocab' ? READING.find(b => b.level === L && b.unit === n) : null;
   if (micShown()) acts.push(['speak', '🎤', 'Luyện phát âm', l.kind === 'words' ? 'Nghe mẫu, nói theo, máy chấm' : 'Đọc từ, máy chấm phát âm']);
@@ -382,6 +386,7 @@ function UnitPage(L, n) {
 
 /* ================= LỘ TRÌNH "HỌC TIẾP" ================= */
 function unitSteps(L, n) {
+  if (lvl(L).kind === 'teen') return ['words', 'grammar', 'read', 'listen', 'write'].map(m => `${L}|u${n}|${m}`);
   const words = lvl(L).kind === 'words';
   const ms = words ? ['learn', 'listen', 'memory', 'chant'] : ['learn', 'quiz', 'spell'];
   if (words && BIGBOOK.some(b => b.level === L && b.unit === n)) ms.push('story');
@@ -391,8 +396,8 @@ function unitSteps(L, n) {
 /* Danh sách bài theo thứ tự nên học của một Level (không tính phần micro vì có máy không dùng được) */
 function pathOf(L) {
   const l = lvl(L), out = [];
-  if (l.kind === 'words' || l.kind === 'vocab') {
-    const names = { learn: ['📖', 'Học từ'], listen: ['👂', 'Nghe và chọn'], memory: ['🃏', 'Lật hình'], chant: ['🎵', 'Chant'], story: ['📚', 'Đọc truyện'], quiz: ['❓', 'Đố nghĩa'], spell: ['✍️', 'Chính tả'], read: ['📰', 'Bài đọc'] };
+  if (l.kind === 'words' || l.kind === 'vocab' || l.kind === 'teen') {
+    const names = { words: ['📖', 'Từ vựng'], grammar: ['🧩', 'Ngữ pháp'], write: ['✍️', 'Viết'], learn: ['📖', 'Học từ'], listen: l.kind === 'teen' ? ['🎧', 'Nghe hội thoại'] : ['👂', 'Nghe và chọn'], memory: ['🃏', 'Lật hình'], chant: ['🎵', 'Chant'], story: ['📚', 'Đọc truyện'], quiz: ['❓', 'Đố nghĩa'], spell: ['✍️', 'Chính tả'], read: l.kind === 'teen' ? ['📰', 'Đọc hiểu'] : ['📰', 'Bài đọc'] };
     unitsOf(L).forEach(u => unitSteps(L, u.n).forEach(key => {
       const m = key.split('|')[2];
       out.push({ key, icon: names[m][0], title: names[m][1], sub: `Unit ${u.n}: ${u.name}`, open: () => { go(UnitPage, L, u.n); H.go(m); } });
@@ -448,12 +453,12 @@ function reviewCard(L) {
 function startReview(L) {
   const kind = lvl(L).kind, pool = levelPool(L), k = L === 'L1' ? 3 : 4;
   const rounds = pickN(weakItems(L), 8).map(ans => {
-    const look = x => kind === 'words' ? pic(x) : kind === 'vocab' ? x.m : x.w;
+    const look = x => kind === 'words' ? pic(x) : kind === 'vocab' || kind === 'teen' ? x.m : x.w;
     const seen = new Set([ans.w]), looks = new Set([look(ans)]);
     const others = shuffle(pool).filter(x => !seen.has(x.w) && !looks.has(look(x)) && seen.add(x.w) && looks.add(look(x))).slice(0, k - 1);
     const opts = shuffle([ans, ...others]);
     if (kind === 'words') return { w: ans.w, say: ans.w, opts: opts.map(o => ({ html: pic(o), ok: o === ans })) };
-    if (kind === 'vocab') return { w: ans.w, say: ans.w, prompt: `<span class="oly word sm" style="padding:0 18px">${esc(ans.w)}</span>`, opts: opts.map(o => ({ html: esc(o.m), ok: o === ans, cls: 'txt vi' })) };
+    if (kind === 'vocab' || kind === 'teen') return { w: ans.w, say: ans.w, prompt: `<span class="oly word sm" style="padding:0 18px">${esc(ans.w)}</span>`, opts: opts.map(o => ({ html: esc(o.m), ok: o === ans, cls: 'txt vi' })) };
     return { w: ans.w, say: ans.w, opts: opts.map(o => ({ html: esc(o.w), ok: o === ans, cls: 'txt' })) };
   });
   if (rounds.length) go(PickGame, { key: `${L}|review|pick`, rounds });
@@ -609,6 +614,7 @@ function Learn(its, key, vocab, i = 0) {
         ${vocab ? (it.p ? `<div class="pic" data-on="say">${it.p}</div>` : '') : `<div class="pic" data-on="say">${pic(it)}</div>`}
         <div class="oly word ${it.w.length > 9 ? 'sm' : ''}" data-on="say">${esc(it.w)}</div>
         ${vocab ? `<div class="mean">${esc(it.m)}</div>` : ''}
+        ${it.ex ? `<button class="fex" data-on="ex">🔊 ${esc(it.ex)}</button>` : ''}
       </div>
       <div class="ctrl">
         <button class="btn ghost big" data-on="prev" ${i ? '' : 'disabled'} aria-label="Từ trước">◀</button>
@@ -619,6 +625,7 @@ function Learn(its, key, vocab, i = 0) {
       <span class="count">${'●'.repeat(i + 1)}${'○'.repeat(its.length - i - 1)}</span>
     </div>`, {
     say: () => speak(it.w, null, 0.9),
+    ex: () => speak(it.ex, null, 0.9),
     mic: (_, el) => quickSay(it.w, el, key.split('|')[0]),
     prev: () => Learn(its, key, vocab, i - 1),
     next: () => { if (seen()) Learn(its, key, vocab, i + 1); },
@@ -1117,7 +1124,7 @@ function PinSetup(change) {
 function Parent() {
   const s = S.settings;
   const rows = S.profiles.map(p => {
-    const per = LEVELS.map(l => { const ks = Object.keys(p.stars).filter(k => k.startsWith(l.id + '|')); return ks.length ? `${l.id}: ${ks.length} hđ / ${levelStars(l.id, p)}⭐` : ''; }).filter(Boolean).join('<br>') || '—';
+    const per = LEVELS.map(l => { const ks = Object.keys(p.stars).filter(k => k.startsWith(l.id + '|')); return ks.length ? `${l.id}: ${ks.length} hđ / ${levelStars(l.id, p)}⭐` : ''; }).filter(Boolean).join('<br>') + examParentHtml(p) || '—';
     return `<tr><td>${p.avatar} <b>${esc(p.name)}</b></td><td>${p.level}</td><td>${totalStars(p)} ⭐ · ${rw(p).coins} 🪙 · ${p.stickers.length} sticker · 🔥 ${streak(p)}</td><td>${per}</td><td>${new Date(p.last).toLocaleDateString('vi-VN')}</td>
       <td><select class="lvsel" data-lv="${p.id}" aria-label="Level của ${esc(p.name)}">${LEVELS.map(l => `<option value="${l.id}" ${l.id === p.level ? 'selected' : ''}>${l.id} · ${esc(l.name)}</option>`).join('')}</select> <button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm</button> <button class="mini" data-on="del" data-arg="${p.id}">Xóa bạn</button></td></tr>`;
   }).join('');
@@ -1197,7 +1204,8 @@ function Parent() {
     mclr: id => { const p = S.profiles.find(x => x.id === id); if (p) { p.say = {}; save(); redo(); } },
     pin: () => go(PinSetup, true),
     who: () => { S.current = null; save(); STACK = []; go(Profiles); },
-    reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao, xu, sticker và huy hiệu của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.weak = {}; p.wk = {}; p.certs = {}; p.stickers = []; p.coins = 0; p.freeSt = 0; p.badges = []; p.days = {}; p.mission = {}; p.redeem = []; save(); redo(); } },
+    reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao, xu, sticker và huy hiệu của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.weak = {}; p.wk = {}; p.certs = {}; p.stickers = []; p.coins = 0; p.freeSt = 0; p.badges = []; p.days = {}; p.mission = {}; p.redeem = []; delete p.exams; delete p.place; save(); redo(); } },
+    book: id => go(ProgressBook, null, id),
     ...parentRewardsHandlers(),
     del: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa bạn học ${p.name} và toàn bộ kết quả? Không khôi phục được.`)) { S.profiles = S.profiles.filter(x => x.id !== id); if (S.current === id) S.current = null; save(); redo(); } }
   }, { noProfile: true });

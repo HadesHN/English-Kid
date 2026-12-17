@@ -67,8 +67,11 @@ const ERR_MSG = {
   'audio-capture': 'Không tìm thấy micro. Bố mẹ kiểm tra micro của máy nhé.',
   'not-allowed': IS_ANDROID
     ? 'Chưa được dùng micro. Bố mẹ bấm 🔒 cạnh địa chỉ trang → Quyền → Micrô → Cho phép. Nếu vẫn lỗi: Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Micrô → Cho phép.'
+    : IS_IOS ? 'Chưa được dùng micro. Bố mẹ bấm “aA” (hoặc ⋯) trên thanh địa chỉ Safari → Cài đặt trang web → Micrô → Cho phép. Hoặc: Cài đặt → Ứng dụng → Safari → Micrô → Cho phép.'
     : 'Trình duyệt chưa cho dùng micro. Bố mẹ bấm biểu tượng 🔒 hoặc 🎤 trên thanh địa chỉ và chọn “Cho phép”.',
-  'service-not-allowed': 'Trình duyệt chưa cho dùng nhận dạng giọng nói. Bố mẹ kiểm tra quyền micro của trang này.',
+  'service-not-allowed': IS_IOS
+    ? 'iPhone chưa bật nhận dạng giọng nói. Bố mẹ vào Cài đặt → Cài đặt chung → Bàn phím → bật “Đọc chính tả”, và kiểm tra Cài đặt → Thời gian sử dụng → Giới hạn nội dung & quyền riêng tư không chặn Siri & Đọc chính tả. Nên mở app bằng Safari.'
+    : 'Trình duyệt chưa cho dùng nhận dạng giọng nói. Bố mẹ kiểm tra quyền micro của trang này.',
   'network': IS_ANDROID
     ? 'Không kết nối được dịch vụ nhận dạng. Bố mẹ bật mạng, hoặc tải gói nhận dạng ngoại tuyến tiếng Anh: Cài đặt → Google → Giọng nói (Voice) → Nhận dạng giọng nói ngoại tuyến → English.'
     : 'Không kết nối được dịch vụ nhận dạng. Chế độ trực tuyến cần có internet.',
@@ -127,7 +130,12 @@ function mergeChunk(acc, t) {
 }
 const dedupeJoin = parts => parts.reduce(mergeChunk, '');
 
+/* bọc ngoài: chuẩn bị âm thanh trước khi bật micro và trả tiếng về loa sau khi tắt (iPhone) */
 async function listen(opts = {}) {
+  micBefore();
+  try { return await listenCore(opts); } finally { await micAfter(); }
+}
+async function listenCore(opts = {}) {
   if (!opts.continuous || !IS_ANDROID) {
     LISTEN_STOP = opts.continuous ? () => { try { REC && REC.stop(); } catch (e) {} } : null;
     const r = await listenOnce(opts); LISTEN_STOP = null; return r;
@@ -215,6 +223,7 @@ function talk(parts) {
     const next = () => {
       if (tok !== speakToken) { resolve(); return; }
       if (i >= parts.length) { resolve(); return; }
+      if (speechSynthesis.paused) speechSynthesis.resume();
       const p = parts[i++], u = new SpeechSynthesisUtterance(p.t);
       const v = p.vi ? viVoice() : voice();
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = p.vi ? 'vi-VN' : 'en-GB';

@@ -50,7 +50,7 @@ function speak(text, onend, rate) {
   // Android/Chrome đôi khi không báo onend → tự kết thúc sau thời gian dự kiến
   const guard = setTimeout(fin, 3000 + clean.length * 150 / ((rate || 1) * S.settings.rate));
   u.onend = fin; u.onerror = fin;
-  setTimeout(() => { if (tok === speakToken) speechSynthesis.speak(u); }, 40);
+  setTimeout(() => { if (tok === speakToken) { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } }, 40);
 }
 /* đọc nhiều câu liên tiếp (tránh lỗi Chrome cắt câu dài) */
 function speakSeq(parts, onend, onstep) {
@@ -79,6 +79,49 @@ function sfx(kind) {
       o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.25);
     });
   } catch (e) {}
+}
+
+/* ---------------- Mở khóa âm thanh (iPhone/iPad) ----------------
+   Safari trên iPhone/iPad chỉ cho phát giọng đọc và Web Audio sau khi đã có một lần phát
+   trong lúc người dùng chạm màn hình. Lời khen phát ra sau khi micro nghe xong (không còn
+   trong cú chạm) nên bị chặn im lặng. Cách xử lý: mỗi lần chạm, phát ngay một câu đọc
+   không tiếng để "mở khóa", đánh thức Web Audio, và đặt phiên âm thanh ở chế độ phát
+   (loa ngoài, vẫn kêu khi gạt chế độ im lặng — nếu trình duyệt hỗ trợ navigator.audioSession). */
+let TTS_UNLOCKED = false, MIC_ON = false;
+function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+function wakeAudio() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running') AC.resume();
+    const s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0);
+  } catch (e) {}
+}
+function unlockAudio() {
+  if (!MIC_ON) setSession('playback');
+  wakeAudio();
+  if (!('speechSynthesis' in window) || speechSynthesis.speaking) return;
+  if (TTS_UNLOCKED && !IS_IOS) return;               // máy khác chỉ cần mở khóa một lần
+  try {
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 2; u.lang = 'en-US';
+    speechSynthesis.speak(u); TTS_UNLOCKED = true;
+  } catch (e) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+/* gọi trước khi bật micro và sau khi micro tắt (xem listen() trong speech.js) */
+function micBefore() {
+  MIC_ON = true;
+  if (!IS_IOS) return;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  setSession('auto');                                  // để Safari tự chọn chế độ thu âm
+}
+async function micAfter() {
+  MIC_ON = false;
+  if (!IS_IOS) return;
+  await new Promise(r => setTimeout(r, 350));          // đợi iPhone nhả micro
+  setSession('playback'); setSession('auto'); setSession('playback');   // đổi qua lại để iPhone chuyển tiếng về loa ngoài
+  wakeAudio();
+  if ('speechSynthesis' in window && speechSynthesis.paused) speechSynthesis.resume();
 }
 
 /* ---------------- Dữ liệu dẫn xuất ---------------- */
@@ -769,6 +812,7 @@ function Parent() {
         <option value="off" ${s.fb === 'off' ? 'selected' : ''}>Tắt (chỉ có tiếng “ting” và chữ trên màn hình)</option>
       </select>
       ${viVoice() ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Việt nên lời khen/nhắc sẽ bằng tiếng Anh. Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”. iPad/iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt. Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.</div>'}
+      ${IS_IOS ? '<div class="note"><b>iPhone/iPad không có tiếng?</b> (1) Gạt tắt <b>chế độ im lặng</b> (công tắc bên hông hoặc nút Tác vụ) và tăng âm lượng. (2) Chạm vào màn hình một lần rồi bấm 🔊 — iPhone chỉ cho phát tiếng sau khi đã chạm. (3) Nếu tiếng rất nhỏ sau khi dùng 🎤: tiếng đang ra loa nghe gọi; khóa màn hình rồi mở lại, hoặc tải lại trang. (4) Cài giọng đọc: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → tải giọng Tiếng Anh và Tiếng Việt. (5) Nên mở bằng <b>Safari</b> và cập nhật iOS mới nhất.</div>' : ''}
       <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="test">🔊 Nghe thử</button><button class="btn sun" data-on="fbtest">🔊 Nghe thử lời khen/nhắc</button><button class="btn ghost" data-on="who">Đổi bạn học</button></div>
     </div>
     <h2 class="sec">🎤 Luyện phát âm (máy nghe con nói)</h2>
@@ -801,7 +845,7 @@ function Parent() {
     : '<div class="note">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở app bằng Chrome hoặc Edge trên máy tính, hoặc Safari trên iPad/iPhone.</div>'}
     <h2 class="sec">Lời khuyên</h2>
     <div class="note">Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi) hoặc 15–20 phút (6–10 tuổi), và luôn có người lớn ngồi cùng bé dưới 6 tuổi. App dùng để ôn ở nhà, không thay cho giờ học trên lớp. Kết quả lưu ngay trên trình duyệt của máy này; nếu xóa dữ liệu trình duyệt thì kết quả cũng mất.</div>`, {
-    test: () => speak('Hello! I am your English friend. Let\'s learn together!'),
+    test: () => { sfx('ok'); speak('Hello! I am your English friend. Let\'s learn together!'); },
     word: w => speak(w, null, 0.85),
     mtest: async (_, el) => {
       if (micGate()) { $('#mres').innerHTML = `<div class="sayres no"><p>${esc(GATE_MSG[micGate()])}</p></div>`; return; }

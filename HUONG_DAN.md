@@ -52,7 +52,13 @@ Mỗi lần sửa nội dung app trên máy tính, hãy tải lại các file đ
 - Nhận dạng giọng nói đi qua máy chủ của Apple nên **cần internet**.
 - Nếu mở app từ biểu tượng trên Màn hình chính mà 🎤 không hoạt động, hãy mở app ngay trong **Safari**. Trên một số phiên bản iOS, nhận dạng giọng nói chỉ chạy trong Safari. Phần này chưa được thử trên iPad thật.
 - Nếu đã cho phép micro mà vẫn lỗi: Cài đặt → Safari → **Micrô** → chọn **Hỏi** hoặc **Cho phép**. Kiểm tra cả **Cài đặt → Thời gian sử dụng → Giới hạn nội dung & quyền riêng tư**: micro không được bị chặn.
-- Nút 🔊 không phát tiếng: tắt **chế độ im lặng** (công tắc gạt hoặc Trung tâm điều khiển) và tăng âm lượng.
+- **Không nghe thấy tiếng đọc / lời khen** (bé nói được nhưng máy không nói lại):
+  1. Gạt tắt **chế độ im lặng** (công tắc bên hông, hoặc nút Tác vụ trên iPhone 15 Pro trở lên) và tăng âm lượng bằng nút bên hông trong lúc app đang đọc.
+  2. **Chạm vào màn hình một lần** trước khi bé học: iPhone chỉ cho trang web phát tiếng sau khi đã có cú chạm. Từ bản 1.6, app tự "mở khóa" âm thanh ở mỗi lần chạm.
+  3. Nếu tiếng **rất nhỏ** sau khi dùng 🎤: iPhone đang cho tiếng ra loa nghe gọi (loa trên đầu máy). Bản 1.6 đã tự chuyển tiếng về loa ngoài sau khi micro tắt; nếu vẫn nhỏ, khóa màn hình rồi mở lại hoặc tải lại trang.
+  4. Cài giọng đọc tiếng Anh và tiếng Việt (bước 6 ở trên), rồi tắt hẳn Safari và mở lại.
+  5. Dùng **Safari** và cập nhật iOS mới nhất. Chrome trên iPhone cũng dùng bộ máy của Safari nhưng hay gặp lỗi âm thanh hơn.
+  6. Vào ⚙️ Góc phụ huynh → bấm **🔊 Nghe thử**: nghe được tiếng “ting” và câu “Hello…” là loa đã hoạt động.
 
 #### Lưu ý chung khi bé dùng trên điện thoại/máy tính bảng
 - Đợi chữ chuyển sang **xanh “👂 Con nói đi!”** rồi mới nói. Nói to, rõ, gần máy, ở chỗ yên tĩnh.

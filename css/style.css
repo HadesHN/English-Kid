@@ -317,3 +317,62 @@ table.prog th { background: #ece9fb; color: var(--ink); }
 .addrw input[type=text] { flex: 1 1 180px; }
 .addrw input[type=number] { width: 90px; }
 .ideas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ===== Bài hát (1.7) ===== */
+.tile.songtile { border-color: #f08ab4; background: #fff3f8; box-shadow: 0 5px 0 #f3c6da; }
+.songtop { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.songico { font-size: 96px; line-height: 1.1; }
+.songtop b { font-size: 22px; color: var(--ink); min-height: 1.4em; }
+.songopts { margin-top: -6px; }
+.slines { display: flex; flex-direction: column; gap: 10px; }
+.sline {
+  padding: 12px 16px; border-radius: 16px; background: #fff; border: 3px solid #e2def7; text-align: center;
+  display: flex; flex-direction: column; gap: 4px; scroll-margin: 90px 0 20px;
+}
+.sline .en { font-family: var(--kid); font-size: clamp(21px, 4vw, 32px); color: var(--ink); line-height: 1.45; }
+.sline .vi { font-size: 14px; color: var(--muted); }
+.slines.novi .vi { display: none; }
+.sline.on { border-color: var(--ink); background: #ece9fb; }
+.sline.you { border-color: #e6ac17; background: #fff3c4; }
+.sw { white-space: nowrap; }
+.sy { display: inline-block; border-radius: 9px; transition: transform .1s, background .1s; }
+.sy.on { background: var(--redpen); color: #fff; transform: translateY(-5px) scale(1.12); }
+@media (max-width: 600px) {
+  .songico { font-size: 70px; }
+  .songctrl { gap: 10px; }
+  .songctrl .btn { font-size: 16px; padding: 0 14px; min-height: 52px; }
+  .btn.mic { min-height: 52px; font-size: 16px; }
+  .stage:not(:has(.songctrl)) .btn.mic { min-height: 64px; font-size: 22px; }
+}
+
+/* ===== Trang chính theo Level của con (1.8) ===== */
+.hero {
+  display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 24px; color: #fff; margin-bottom: 16px;
+  background: var(--c); box-shadow: 0 6px 0 rgba(0,0,0,.18);
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 10px, transparent 10px 20px);
+}
+.heroico { flex: none; width: 86px; height: 86px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 52px; }
+.herotext { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.herotext small { background: var(--sun); color: var(--text); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.herotext b { font-size: clamp(21px, 5vw, 28px); line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.herotext > span { font-size: 15px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.homerow { margin-bottom: 4px; }
+.otherbtn, .backmine {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; text-align: left;
+  border-radius: var(--r); padding: 12px 16px;
+}
+.otherbtn { margin-top: 32px; background: transparent; border: 2px dashed #b9b0e6; color: var(--muted); }
+.otherbtn:hover { background: #fff; }
+.otherbtn > span:first-child, .backmine > span:first-child { font-size: 34px; }
+.otherbtn > span:nth-child(2), .backmine > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.otherbtn b { font-size: 17px; color: var(--ink); }
+.otherbtn small, .backmine small { font-size: 13px; }
+.otherbtn i { font-style: normal; font-size: 32px; color: var(--ink-soft); }
+.backmine { background: var(--sun); border: 0; color: var(--text); box-shadow: 0 5px 0 #d9a21b; margin-bottom: 18px; }
+.backmine b { font-size: 18px; }
+.otherwarn {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: 20px;
+  padding: 16px; border-radius: 20px; background: #fff8e1; border: 3px dashed var(--sun);
+}
+.otherwarn b { font-size: 19px; }
+.otherwarn span { color: var(--muted); font-size: 15px; }

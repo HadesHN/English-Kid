@@ -62,7 +62,7 @@ function speakSeq(parts, onend, onstep) {
   next();
 }
 const sentences = t => (t.match(/[^.!?]+[.!?]*["”]?/g) || [t]).map(s => s.trim()).filter(Boolean);
-function stopSpeak() { speakToken++; if ('speechSynthesis' in window) speechSynthesis.cancel(); if (typeof stopListen === 'function') stopListen(); }
+function stopSpeak() { speakToken++; if (typeof stopSong === 'function') stopSong(); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (typeof stopListen === 'function') stopListen(); }
 
 /* ---------------- Âm thanh hiệu ứng ---------------- */
 let AC = null;
@@ -245,24 +245,42 @@ function NewProfile() {
 
 /* ================= LEVEL ================= */
 function levelStars(L, p = me()) { return Object.entries(p.stars).filter(([k]) => k.startsWith(L + '|')).reduce((a, [, v]) => a + v, 0); }
+/* Trang chính: hiện thẳng Level của con. Các Level khác nằm ở trang riêng (OtherLevels). */
 function Levels() {
   const p = me(); if (!p) return Profiles();
-  show('Chọn Level', `
-    <p class="lead">Chào ${esc(p.name)}! Hôm nay mình học gì nhỉ?</p>
-    <div class="grid wide">${missionCard(p)}</div>
+  LevelPage(p.level, true);
+}
+function OtherLevels() {
+  const p = me(); if (!p) return Profiles();
+  const mine = lvl(p.level);
+  show('Các Level khác', `
+    <button class="backmine" data-on="mine"><span>${mine.icon}</span><span><b>🏠 Về Level của con</b><small>${mine.id} · ${mine.name}</small></span></button>
+    <p class="lead">Đây là các Level <b>không phải</b> Level của con. Bố mẹ muốn đổi Level cho con thì vào ⚙️ Góc phụ huynh.</p>
     <div class="grid">
-      ${LEVELS.map(l => `<button class="tile cover ${l.id === p.level ? 'mine' : ''}" style="--c:${l.color}" data-on="open" data-arg="${l.id}">
+      ${LEVELS.filter(l => l.id !== p.level).map(l => `<button class="tile cover" style="--c:${l.color}" data-on="open" data-arg="${l.id}">
         <span class="ico">${l.icon}</span>
         <span class="label"><b>${l.id} · ${l.name}</b><small>${l.age} tuổi · ${l.vi} · ⭐ ${levelStars(l.id)}</small></span>
       </button>`).join('')}
-    </div>`, { open: L => go(LevelPage, L), rewards: () => go(Rewards, 'box') });
+    </div>`, { open: L => go(LevelPage, L), mine: () => { STACK = []; go(Levels); } });
 }
 
-function LevelPage(L) {
+function LevelPage(L, home = false) {
   const l = lvl(L);
   const P = me(); P.last = Date.now(); save();
-  let html = `<p class="lead">${l.icon} ${l.name} — dành cho bé ${l.age} tuổi.</p>`;
-  const h = {};
+  const mine = L === P.level, ml = lvl(P.level);
+  let html = mine ? `<div class="hero" style="--c:${l.color}">
+      <span class="heroico">${l.icon}</span>
+      <span class="herotext"><small>Level của con</small><b>${l.id} · ${l.name}</b><span>${l.age} tuổi · ${l.vi} · ⭐ ${levelStars(L)}</span></span>
+    </div>`
+    : `<div class="otherwarn"><b>👀 Đây không phải Level của con</b><span>${l.icon} ${l.id} · ${l.name} · dành cho bé ${l.age} tuổi</span>
+      <button class="btn sun" data-on="mine">🏠 Về Level của con (${ml.id})</button></div>`;
+  const h = { mine: () => { STACK = []; go(Levels); } };
+  if (home) {
+    html += `<div class="grid wide homerow">${missionCard(P)}<button class="tile songtile" data-on="songs"><span class="ico">🎵</span><b>Bài hát tiếng Anh</b><small>${SONGS.length} bài · nghe nhạc và hát theo</small></button></div>
+      <h2 class="sec">📚 Bài học của con</h2>`;
+    h.songs = () => go(SongList); h.rewards = () => go(Rewards, 'box');
+    h.others = () => go(OtherLevels);
+  }
   const hard = micShown() && !micGate() ? hardWords(P) : [];
   if (hard.length >= 3) {
     html += `<div class="grid"><button class="tile mictile" data-on="hard"><span class="ico">🎤</span><b>Từ con cần luyện lại</b><small>${hard.slice(0, 4).map(esc).join(' · ')}${hard.length > 4 ? '…' : ''}</small></button></div>`;
@@ -298,7 +316,8 @@ function LevelPage(L) {
     h.hfw = i => go(HfwPage, L, +i);
     h.dec = i => go(StoryRead, DECODABLE[+i], `${L}|dec|${i}`, true);
   }
-  show(`${L} · ${l.name}`, html, h);
+  if (home) html += `<button class="otherbtn" data-on="others"><span>🗂️</span><span><b>Các Level khác</b><small>Bấm vào đây nếu muốn xem Level khác</small></span><i>›</i></button>`;
+  show(home ? '🏠' : `${L} · ${l.name}`, html, h);
 }
 const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 
@@ -883,7 +902,7 @@ function Parent() {
 
 /* ---------------- Khởi động ---------------- */
 /* Cài như ứng dụng (PWA): chỉ chạy khi mở qua http(s), không chạy khi nhấp đúp file */
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.IS_NATIVE) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 go(me() ? Levels : Profiles);

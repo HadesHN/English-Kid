@@ -204,10 +204,11 @@ function show(title, html, handlers = {}, opt = {}) {
   bar.innerHTML =
     (STACK.length > 1 ? `<button class="ibtn" data-nav="back" aria-label="Quay lại">◀</button>` : '') +
     `<h1>${esc(title)}</h1>` +
-    (p && !opt.noProfile ? `<button class="ibtn me" data-nav="home" aria-label="Về trang chính">${p.avatar} ${esc(p.name)}</button>
+    (p && !opt.noProfile ? `<button class="ibtn me" data-nav="home" aria-label="Về trang chính">${p.avatar}<span class="nm">${esc(p.name)}</span></button>
       <button class="ibtn stars" data-nav="book" aria-label="Quà của con: sao, xu, sticker">⭐ ${totalStars(p)} · 🪙 ${rw(p).coins}</button>` : '') +
     `<button class="ibtn" data-nav="parent" aria-label="Góc phụ huynh">⚙️</button>`;
   app.innerHTML = html;
+  renderTabs();
 }
 
 /* ================= HỒ SƠ ================= */
@@ -282,9 +283,9 @@ function LevelPage(L, home = false) {
   if (home) {
     html += pathCard(L) + reviewCard(L);
     h.step = () => runStep(L); h.review = () => startReview(L);
-    html += `<div class="grid wide homerow">${missionCard(P)}<button class="tile songtile" data-on="songs"><span class="ico">🎵</span><b>Bài hát tiếng Anh</b><small>${SONGS.length} bài · nghe nhạc và hát theo</small></button></div>
+    html += `<div class="grid wide homerow">${missionCard(P)}</div>
       <h2 class="sec">📚 Bài học của con</h2>`;
-    h.songs = () => go(SongList); h.rewards = () => go(Rewards, 'box');
+    h.rewards = () => go(Rewards, 'box');
     h.others = () => go(OtherLevels);
   }
   const hard = micShown() && !micGate() ? hardWords(P) : [];
@@ -322,8 +323,13 @@ function LevelPage(L, home = false) {
     h.hfw = i => go(HfwPage, L, +i);
     h.dec = i => go(StoryRead, DECODABLE[+i], `${L}|dec|${i}`, true);
   }
-  if (sentencePool(L).length >= 6) {
-    html += `<h2 class="sec">Xếp từ thành câu</h2><div class="grid"><button class="tile" data-on="sent">${starStr(best(`${L}|sent|build`))}<span class="ico">🧱</span><b>Xếp câu</b><small>Nghe câu, xếp các từ cho đúng thứ tự</small></button></div>`;
+  const sentOk = sentencePool(L).length >= 6, fillOk = fillPool(L).length >= 6;
+  if (sentOk || fillOk) {
+    html += `<h2 class="sec">Luyện nghe câu</h2><div class="grid">
+      ${fillOk ? `<button class="tile" data-on="fill">${starStr(best(`${L}|fill|listen`))}<span class="ico">🎧</span><b>Nghe và điền</b><small>Nghe câu, điền từ còn thiếu</small></button>` : ''}
+      ${sentOk ? `<button class="tile" data-on="sent">${starStr(best(`${L}|sent|build`))}<span class="ico">🧱</span><b>Xếp câu</b><small>Nghe câu, xếp các từ cho đúng thứ tự</small></button>` : ''}
+    </div>`;
+    h.fill = () => go(FillGame, L);
     h.sent = () => go(SentGame, L);
   }
   if (home) html += `<button class="otherbtn" data-on="others"><span>🗂️</span><span><b>Các Level khác</b><small>Bấm vào đây nếu muốn xem Level khác</small></span><i>›</i></button>`;
@@ -565,6 +571,7 @@ function finish(key, stars, again, quiet) {
   if (stars > (p.stars[key] || 0)) p.stars[key] = stars;
   const after = totalStars(p);
   const R = earnRewards(p, key, stars, isNew);
+  addPoints(p, key, stars);
   p.last = Date.now(); save(); sfx('win');
   const msg = ['Cố lên nào!', 'Giỏi lắm!', 'Rất giỏi!', 'Xuất sắc!'][stars];
   if (!quiet) {

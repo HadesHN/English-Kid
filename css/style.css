@@ -422,3 +422,52 @@ button.nextcard:active{transform:translateY(3px);box-shadow:0 2px 0 #271a75}
 
 /* ====== 2.1 ====== */
 .opt.txt.ans-opt{font-size:18px;line-height:1.35;height:auto;min-height:64px;padding:12px;aspect-ratio:auto}
+
+/* ====== 2.2: thanh tab dưới, phát âm, nghe và điền, thi đua ====== */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid #e2def7}
+.tabbar[hidden]{display:none}
+.tabbar button{flex:1;max-width:140px;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;border-radius:16px;background:none;padding:4px 2px;font-size:12px;font-weight:700;color:var(--muted)}
+.tabbar button span{font-size:26px;line-height:1.1;filter:grayscale(.55)}
+.tabbar button.on{background:#ece9fb;border-color:var(--ink-soft);color:var(--ink)}
+.tabbar button.on span{filter:none}
+body.has-tabs main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.has-tabs .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+.ipagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}
+.ipa{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 10px 12px;border-radius:var(--r);background:#fff;border:2px solid #ddd8f6;box-shadow:0 4px 0 #d4cef3}
+.ipa:active{transform:translateY(3px);box-shadow:0 1px 0 #d4cef3}
+.ipa.done{border-color:var(--leaf)}
+.ipa b{font-size:28px;line-height:1.2;color:var(--ink);font-weight:600}
+.ipa small{font-size:14px;color:var(--muted)}
+.ipacard{align-items:center}
+.ipabig{font-size:84px;line-height:1.1;color:var(--ink)}
+.iptip{margin:0;text-align:center;font-size:18px;line-height:1.45}
+.ipawords{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.ipawords button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border-radius:16px;border:2px solid #e2def7;background:var(--desk);font-family:var(--kid);font-size:19px;color:var(--ink)}
+.ipawords button span{font-size:38px;line-height:1.1}
+.opt.txt.withpic{flex-direction:column;gap:4px}
+.owp{font-size:56px;line-height:1.1}
+.fillline{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 7px;width:min(720px,100%);padding:20px 14px;border-radius:22px;background:#fff;border:2px solid #ddd8f6;font-family:var(--kid);font-size:clamp(23px,4.5vw,32px);color:var(--ink);line-height:1.6}
+.blank{min-width:92px;min-height:50px;padding:2px 10px;border-radius:14px;border:3px dashed #b9b0ee;background:var(--desk);font:inherit;color:var(--ink);vertical-align:middle}
+.blank.full{border-style:solid;background:#fff;box-shadow:0 3px 0 #d4cef3}
+.blank.no{border-color:var(--redpen);animation:shake .35s}
+.blank.ok{border-color:var(--leaf);background:#e8f7ee}
+.btn.check{width:min(420px,100%);background:var(--leaf);box-shadow:0 4px 0 #17703e}
+.cups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.cup{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px;border-radius:var(--r);background:#fff;border:2px dashed #d9d4ee;color:var(--muted)}
+.cup.on{border:3px solid var(--sun);background:#fffaf0;color:var(--text)}
+.cup span{font-size:42px;line-height:1.15}
+.cup:not(.on) span{font-size:32px;opacity:.55;padding:5px 0}
+.cup b{font-size:13px}
+.cup small{font-size:12px}
+.racebox{padding:14px 16px;border-radius:var(--r);background:#fff;border:2px solid #ddd8f6}
+.racebox .prog-bar{height:12px;margin-top:10px}
+.rank{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 8px;border-radius:var(--r);background:#fff;border:2px solid #e2def7}
+.rrow.me{border-color:var(--leaf);background:#effaf3}
+.rrow i{flex:none;width:36px;text-align:center;font-style:normal;font-size:26px;font-weight:700;color:var(--muted)}
+.rav{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--desk);font-size:32px}
+.rname{flex:1;min-width:0;display:flex;flex-direction:column}
+.rname b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rname small{font-size:12px;color:var(--muted)}
+.rrow em{flex:none;font-style:normal;font-weight:700;color:var(--ink)}
+@media (max-width:520px){.bar{gap:6px;padding:10px 8px}.bar .me .nm{display:none}.bar .ibtn{padding:0 8px}.bar .ibtn.stars{font-size:16px}.bar h1{font-size:18px}}

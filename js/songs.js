@@ -115,6 +115,56 @@ function tone(run, f, t, dur, vol) {
     run.nodes.push(o);
   });
 }
+/* ---------------- Nhạc đệm (4.3): trống, bass, hợp âm chạy theo giai điệu ---------------- */
+const BACK_MODES = [['band', '🥁 Có trống'], ['soft', '🎹 Nhẹ nhàng'], ['off', '🔇 Chỉ giai điệu']];
+const CHORDS = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2] };
+let NOISE = null;
+function backMode() { return ((S.settings || {}).songBack) || 'band'; }
+function chordFor(f, prev) {
+  const pc = ((Math.round(12 * Math.log2(f / 440)) + 9) % 12 + 12) % 12;
+  if (prev && CHORDS[prev].includes(pc)) return prev;
+  return ['C', 'G', 'F'].find(c => CHORDS[c].includes(pc)) || 'C';
+}
+const ROOT_SEMI = { C: 0, F: 5, G: 7 };
+const semiFreq = s => 440 * Math.pow(2, (s - 57) / 12);       // s: số nửa cung tính từ C4 = 0... (A4 = 9)
+function env(run, type, f, t, dur, vol) {
+  const g = AC.createGain(), o = AC.createOscillator();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.type = type; o.frequency.value = f; o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02); run.nodes.push(o);
+}
+function kick(run, t, vol) {
+  const g = AC.createGain(), o = AC.createOscillator();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.2); run.nodes.push(o);
+}
+function hat(run, t, vol) {
+  if (!NOISE) { NOISE = AC.createBuffer(1, AC.sampleRate * 0.1, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; hp.type = 'highpass'; hp.frequency.value = 7000;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  s.connect(hp).connect(g).connect(AC.destination); s.start(t); s.stop(t + 0.08); run.nodes.push(s);
+}
+/* xếp nhạc đệm cho một câu: from..to là giờ (giây) bắt đầu/kết thúc câu; notes đã có thời gian a, b */
+function planBack(run, mode, from, to, beat, marks, scale) {
+  if (mode === 'off') return;
+  let prev = null;
+  for (let b = 0, tt = from; tt < to - 0.01; b++, tt += beat) {
+    const m = marks.find(x => tt >= x.a - 0.001 && tt < x.b - 0.001) || marks.filter(x => x.a <= tt).pop();
+    const f = m ? m.f : 261.63;
+    const ch = chordFor(f, prev); prev = ch;
+    const root = ROOT_SEMI[ch], beat4 = b % 4;
+    if (beat4 === 0 || beat4 === 2) run.back.push(() => env(run, 'triangle', semiFreq(root + 36), tt0(tt), beat * 0.9, 0.17 * scale));
+    if (beat4 === 1 || beat4 === 3 || mode === 'soft') CHORDS[ch].forEach((s, k) => run.back.push(() => env(run, 'sine', semiFreq(s + 48), tt0(tt) + k * 0.012, beat * 0.8, 0.05 * scale)));
+    if (mode === 'band') {
+      if (beat4 === 0 || beat4 === 2) run.back.push(() => kick(run, tt0(tt), 0.22 * scale));
+      run.back.push(() => hat(run, tt0(tt), (beat4 % 2 ? 0.05 : 0.03) * scale));
+      run.back.push(() => hat(run, tt0(tt) + beat / 2, 0.022 * scale));
+    }
+  }
+}
+let T0 = 0; const tt0 = a => T0 + a;
 /* steps: [{ i: số câu, vol: âm lượng giai điệu, you: true nếu là lượt của con }] */
 function playSteps(lines, steps, bpm, onEnd) {
   stopSpeak();
@@ -122,7 +172,7 @@ function playSteps(lines, steps, bpm, onEnd) {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if (AC.state !== 'running') AC.resume();
   } catch (e) { toast('Máy không phát được nhạc'); return; }
-  const run = { nodes: [], raf: 0, plan: [] };
+  const run = { nodes: [], raf: 0, plan: [], back: [] }, mode = backMode();
   SONG_RUN = run;
   const beat = 60 / bpm, marks = [], spans = [];
   let t = 0.25;
@@ -130,15 +180,18 @@ function playSteps(lines, steps, bpm, onEnd) {
     const from = t;
     lines[st.i].notes.forEach((n, k) => {
       const dur = n.d * beat;
-      marks.push({ a: t, b: t + dur, i: st.i, k });
+      marks.push({ a: t, b: t + dur, i: st.i, k, f: n.f });
       run.plan.push([n.f, t, dur * 0.96, st.vol]);
       t += dur;
     });
+    planBack(run, mode, from, t, beat, marks.filter(x => x.a >= from && x.a < t), st.you ? 1.2 : 1);
     spans.push({ a: from, b: t, i: st.i, you: !!st.you });
     t += beat;
   });
   const t0 = AC.currentTime;
+  T0 = t0;
   run.plan.forEach(([f, a, d, v]) => tone(run, f, t0 + a, d, v));
+  run.back.forEach(fn => fn());
   let curLine = -1, curMark = null, curSpan = null;
   const frame = () => {
     if (SONG_RUN !== run) return;
@@ -207,6 +260,7 @@ function SongPage(idx) {
       </div>
       <div class="ctrl songopts">
         <button class="mini" data-on="speed">🐰 Tốc độ thường</button>
+        <button class="mini" data-on="back">${BACK_MODES.find(m => m[0] === backMode())[1]}</button>
         <button class="mini" data-on="vi">🇻🇳 Ẩn nghĩa</button>
       </div>
       <div class="lines slines">${lines.map(lineHtml).join('')}</div>
@@ -218,6 +272,7 @@ function SongPage(idx) {
     karaoke: () => playSteps(lines, all(i => [{ i, vol: 0.07, you: true }]), bpm(), got),
     one: i => playSteps(lines, [{ i: +i, vol: 0.22 }], bpm()),
     read,
+    back: (_, el) => { const i = (BACK_MODES.findIndex(m => m[0] === backMode()) + 1) % BACK_MODES.length; S.settings.songBack = BACK_MODES[i][0]; save(); el.textContent = BACK_MODES[i][1]; toast('Nhạc đệm: ' + BACK_MODES[i][1].replace(/^\S+\s/, '')); },
     stop: () => { stopSpeak(); const t = $('#turn'); if (t) t.textContent = ''; },
     speed: (_, el) => { slow = !slow; stopSpeak(); el.textContent = slow ? '🐢 Tốc độ chậm' : '🐰 Tốc độ thường'; },
     vi: (_, el) => { const off = $('.slines').classList.toggle('novi'); el.textContent = off ? '🇻🇳 Hiện nghĩa' : '🇻🇳 Ẩn nghĩa'; },

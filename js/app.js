@@ -290,9 +290,11 @@ function LevelPage(L, home = false) {
     if (l.kind === 'teen') { html += srsCard(L); h.srs = () => go(SrsReview, L); }
     html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (isGameL(L) ? roomCard(L, h) : '') + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : `
       <h2 class="sec">🖼️ Học qua tranh</h2>
-      <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button></div>
+      <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button>
+        <button class="tile bodytile" data-on="scenes"><span class="ico">🖼️</span><b>Tranh khám phá</b><small>Phòng ngủ, nhà bếp, nông trại, sở thú… chạm đồ vật để nghe, rồi tìm trong tranh</small></button></div>
       <h2 class="sec">📚 Bài học của con</h2>`);
     h.body = () => go(BodyHome);
+    h.scenes = () => go(SceneHome);
     h.rewards = () => go(Rewards, 'box');
     h.others = () => go(OtherLevels);
   }

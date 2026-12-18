@@ -716,3 +716,30 @@ body.teen{--ink:#1f3a5c;--ink-soft:#4a6a8f;--desk:#f3f5f8;--sun:#f5b301;--text:#
 .abccard.hit{background:#fff3c4}
 .abccard:focus-visible{outline:4px solid #f5b301;outline-offset:2px}
 .abcpic{font-size:96px;line-height:1.1}.abcbig{font-family:var(--kid);font-size:96px;font-weight:700;color:var(--ink);line-height:1.1}
+/* ===== 3.7 Học qua tranh: cảnh tranh lớn ===== */
+.scn{--w:340px;position:relative;width:min(100%,520px);aspect-ratio:1/1;margin:0 auto;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.08),0 10px 24px rgba(0,0,0,.1)}
+.scnprev{pointer-events:none;margin-bottom:14px;opacity:.95}
+.scnprev .scn{width:min(100%,340px)}
+.sc-bedroom{background:linear-gradient(#ffeccf 0 70%,#d9a86c 70%)}
+.sc-kitchen{background:linear-gradient(#e3f3ef 0 68%,#c9b79c 68%)}
+.sc-garden{background:linear-gradient(#bfe6ff 0 55%,#8fd16b 55%)}
+.sc-farm{background:linear-gradient(#cfeaff 0 50%,#a6d96a 50%)}
+.sc-zoo{background:linear-gradient(#d8f0ff 0 45%,#b5dd7a 45%)}
+.sc-park{background:linear-gradient(#c9ecff 0 50%,#9ad66f 50%)}
+.sc-sea{background:linear-gradient(#aee4ff 0 40%,#4db6e8 40% 80%,#f3dfa6 80%)}
+.sc-class{background:linear-gradient(#fff3d6 0 70%,#c8a77a 70%)}
+.sitem{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;font-size:calc(var(--w) * .17);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));-webkit-tap-highlight-color:transparent;font-family:inherit}
+.sitem:disabled{opacity:1;cursor:default}
+.sitem.seen::after{content:"✓";position:absolute;right:-4px;top:-4px;width:calc(var(--w) * .06);height:calc(var(--w) * .06);min-width:16px;min-height:16px;border-radius:50%;background:#2fb86b;color:#fff;font-size:calc(var(--w) * .04);font-weight:800;display:flex;align-items:center;justify-content:center;filter:none}
+.sitem.bounce{animation:scbounce .5s}
+.sitem.good{animation:scbounce .6s;filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #2fb86b)}
+.sitem.hint{animation:hintpulse .8s infinite;filter:drop-shadow(0 0 10px #ffd23f)}
+.sitem.shake{animation:shake .3s}
+@keyframes scbounce{30%{transform:translate(-50%,-50%) scale(1.35) rotate(-8deg)}60%{transform:translate(-50%,-50%) scale(.95) rotate(6deg)}}
+.sword{display:flex;align-items:baseline;gap:12px;justify-content:center;flex-wrap:wrap;min-height:48px}
+.sword b{font-size:32px;color:#e84393}
+.sword span{font-size:20px;color:var(--muted)}
+.sc-shop{background:linear-gradient(#fff1d6 0 72%,#cfd6dc 72%)}
+.sc-street{background:linear-gradient(#cfeaff 0 42%,#9aa3ad 42%)}
+.sc-weather{background:linear-gradient(#bfe0ff 0 58%,#eef5fa 58%)}
+.sc-jobs{background:linear-gradient(#ffe9f1 0 70%,#d9b8c8 70%)}

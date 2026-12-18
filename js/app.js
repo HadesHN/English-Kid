@@ -148,6 +148,7 @@ Object.assign(EMO, {
   soap: '🧼', garden: '🌷', tummy: '🤢', snow: '❄️', city: '🏙️', zoo: '🦓', map: '🗺️', light: '🚦', birthday: '🎂',
   water: '💧', flowers: '🌸', leaves: '🍂', hug: '🤗', hugs: '🤗', thunderstorm: '⛈️', boom: '💥', yawn: '🥱', paint: '🎨',
   treat: '🍭', book: '📖', crown: '👑', lost: '❓', bag: '🎒', tail: '🐾', carrot: '🥕', carrots: '🥕', drum: '🥁',
+  breakfast: '🥞', dressed: '👕', homework: '📚', dinner: '🍽️', bath: '🛁', desk: '📝', home: '🏠', door: '🚪', line: '🧍‍♂️',
   coat: '🧥', wind: '🌬️', duck: '🦆', joan: '👧', lily: '👧', kim: '👧', max: '🐈‍⬛', jay: '👦', may: '👧', ted: '🐜', seth: '🧑', sam: '🐱', pip: '🐶'
 });
 const STOP = new Set(['tall', 'kind', 'quiet', 'brave', 'funny', 'change', 'win', 'team', 'name', 'see', 'help', 'play', 'share', 'up', 'can']);
@@ -1198,8 +1199,38 @@ function parentPanel(tab, s) {
     </div>` : '<div class="note">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở app bằng Chrome hoặc Edge trên máy tính, hoặc Safari trên iPad/iPhone.</div>';
   return `<div class="form">
       <div class="ctrl" style="justify-content:flex-start"><button class="btn ghost" data-on="who">👥 Đổi bạn học</button><button class="btn ghost" data-on="pin">🔒 Đổi mã PIN</button></div>
+      ${fold('💾 Sao lưu và khôi phục', `<p class="cap" style="text-align:left">Kết quả của các con chỉ nằm trên máy này. Sao lưu để không mất khi đổi máy, cài lại app hoặc xóa dữ liệu trình duyệt.<br>${s.lastBackup ? 'Lần sao lưu gần nhất: <b>' + esc(new Date(s.lastBackup).toLocaleString('vi-VN')) + '</b>' : '<b>Chưa sao lưu lần nào.</b>'}</p>
+        <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="bkcopy">📋 Sao chép mã sao lưu</button><button class="btn ghost" data-on="bkfile">⬇️ Tải file sao lưu</button></div>
+        <p class="cap" style="text-align:left">Cách dễ nhất: bấm “Sao chép mã”, rồi dán vào ghi chú hoặc tin nhắn gửi cho chính mình (Zalo, Messenger, email).</p>
+        <label for="bkt">Khôi phục: dán mã sao lưu vào đây</label>
+        <textarea id="bkt" rows="4" placeholder="EK1:…" style="width:100%"></textarea>
+        <div class="ctrl" style="justify-content:flex-start"><button class="btn" data-on="bkrestore">📥 Khôi phục từ mã</button><label class="btn ghost" style="cursor:pointer">📂 Chọn file<input id="bkf" type="file" accept=".txt,text/plain" hidden></label></div>
+        <p class="cap" style="text-align:left">Khôi phục sẽ thay toàn bộ kết quả trên máy này bằng bản sao lưu. Máy sẽ giữ lại bản cũ một lần để đề phòng.</p>`)}
       ${fold('💡 Lời khuyên cho bố mẹ', 'Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi), 15–20 phút (6–10 tuổi) hoặc 20–30 phút (11 tuổi trở lên). Bé dưới 6 tuổi luôn cần có người lớn ngồi cùng.<br>App dùng để ôn ở nhà, không thay cho giờ học trên lớp.<br>Kết quả lưu ngay trên trình duyệt của máy này. Nếu xóa dữ liệu trình duyệt thì kết quả cũng mất.', true)}
     </div>`;
+}
+
+/* Sao lưu: mã "EK1:" + dữ liệu mã hóa base64 (chỉ để không bị tin nhắn làm hỏng, không phải mật mã) */
+function backupCode() {
+  const json = JSON.stringify({ app: 'englishkids', v: 1, at: Date.now(), data: S });
+  return 'EK1:' + btoa(unescape(encodeURIComponent(json)));
+}
+function restoreBackup(text) {
+  let obj;
+  try {
+    const t = String(text || '').replace(/\s+/g, '');
+    if (!t.startsWith('EK1:')) throw 0;
+    obj = JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+    if (obj.app !== 'englishkids' || !obj.data || !Array.isArray(obj.data.profiles)) throw 0;
+    obj.data.profiles.forEach(p => { if (!p || !p.id || !p.name || typeof p.stars !== 'object') throw 0; });
+  } catch (e) { toast('Mã sao lưu không đúng hoặc bị thiếu. Hãy dán lại đủ cả mã, bắt đầu bằng EK1:'); return; }
+  const names = obj.data.profiles.map(p => p.name).join(', ') || 'chưa có bạn nào';
+  const day = obj.at ? new Date(obj.at).toLocaleString('vi-VN') : '';
+  if (!confirm(`Khôi phục bản sao lưu ${day}?\nCác con trong bản này: ${names}.\nKết quả hiện tại trên máy sẽ được thay bằng bản này.`)) return;
+  try { localStorage.setItem(KEY + '_truoc_khoi_phuc', JSON.stringify(S)); } catch (e) {}
+  S = obj.data;
+  if (!S.settings) S.settings = { rate: 0.85, voice: '', sfx: true };
+  save(); toast('Đã khôi phục xong.'); redo();
 }
 
 function Parent() {
@@ -1228,6 +1259,25 @@ function Parent() {
     fbtest: async () => { await sayGame('gOk'); await wait(300); await sayGame('gNoListen', null, 'apple'); await wait(300); sayResult('ok'); },
     mclr: id => { const p = S.profiles.find(x => x.id === id); if (p) { p.say = {}; save(); redo(); } },
     pin: () => go(PinSetup, true),
+    bkcopy: async () => {
+      const code = backupCode(), t = $('#bkt'); let ok = false;
+      try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+      if (!ok) { t.value = code; t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+      S.settings.lastBackup = Date.now(); save();
+      toast(ok ? 'Đã sao chép. Dán vào nơi an toàn nhé.' : 'Không tự sao chép được. Mã đang hiện trong ô, hãy chọn hết rồi sao chép.');
+      if (!ok) t.value = code; else redo();
+    },
+    bkfile: () => {
+      const code = backupCode(), d = new Date(), pad = n => String(n).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+      a.download = `englishkids-saoluu-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      S.settings.lastBackup = Date.now(); save();
+      toast('Đã tải file. Nếu máy không tải được, hãy dùng nút “Sao chép mã”.');
+    },
+    bkrestore: () => restoreBackup($('#bkt').value),
     who: () => { S.current = null; save(); STACK = []; go(Profiles); },
     reset: id => { const p = S.profiles.find(x => x.id === id); if (confirm(`Xóa toàn bộ sao, xu, sticker và huy hiệu của ${p.name}? Không khôi phục được.`)) { p.stars = {}; p.weak = {}; p.wk = {}; p.certs = {}; p.stickers = []; p.coins = 0; p.freeSt = 0; p.badges = []; p.days = {}; p.mission = {}; p.redeem = []; delete p.exams; delete p.place; save(); redo(); } },
     book: id => go(ProgressBook, null, id),
@@ -1239,6 +1289,12 @@ function Parent() {
     p.level = el.value; save(); toast(`${p.name} học ${el.value} từ bây giờ`); redo();
   });
   const on = (id, ev, f) => { const el = $(id); if (el) el[ev] = f; };
+  on('#bkf', 'onchange', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { $('#bkt').value = String(r.result || ''); restoreBackup($('#bkt').value); };
+    r.readAsText(f);
+  });
   on('#vc', 'onchange', e => { s.voice = e.target.value; save(); });
   on('#rt', 'oninput', e => { s.rate = +e.target.value; $('#rtv').textContent = s.rate; save(); });
   on('#sf', 'onchange', e => { s.sfx = e.target.checked; save(); });

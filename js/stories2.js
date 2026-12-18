@@ -22,9 +22,9 @@ S2('L1', 10, 'Teddy and the Rain', [
 
 S2('L2', 9, "Where's Mummy?", [
   ['Bin đi tìm mẹ', "Bin looks for Mummy. \"Mummy, where are you?\""],
-  ['Bin nhìn vào phòng ngủ', "\"Is she in the bedroom?\" No, she isn't."],
-  ['Bin nhìn vào nhà bếp', "\"Is she in the kitchen?\" No, she isn't."],
-  ['Bin nhìn vào phòng tắm', "\"Is she in the bathroom?\" No, she isn't."],
+  ['Bin nhìn vào phòng ngủ', "Bin looks in the bedroom. \"Is Mummy here?\" No, she isn't."],
+  ['Bin nhìn vào nhà bếp', "Bin looks in the kitchen. \"Is Mummy here?\" No, she isn't."],
+  ['Bin nhìn vào phòng tắm', "Bin looks in the bathroom. \"Is Mummy here?\" No, she isn't."],
   ['Mẹ đang tưới hoa ngoài vườn', '\"Is she in the garden?\" Yes! Mummy is in the garden.'],
   ['Mẹ ôm Bin', "\"Mummy, I love you!\" \"I love you too, Bin.\""]
 ], ['Where is Mummy?', 'Is Mummy in the kitchen?']);
@@ -40,11 +40,11 @@ S2('L2', 10, 'Mai in the Garden', [
 
 S2('L3', 9, "Teddy's Busy Day", [
   ['Mẹ gọi Teddy dậy', '"Wake up, Teddy!" says Mum.'],
-  ['Teddy mặc đồ và ăn sáng', 'Teddy gets dressed. He eats breakfast.'],
+  ['Teddy mặc đồ và ăn sáng', 'Teddy gets dressed. He eats breakfast with Mum.'],
   ['Teddy và Bin đi học', 'He goes to school with Bin.'],
   ['Hai bạn chơi ở công viên', 'After school, they play in the park.'],
-  ['Teddy làm bài tập ở bàn', 'At home, Teddy does his homework.'],
-  ['Teddy ăn tối, tắm rồi đi ngủ', 'He has dinner, takes a bath and goes to bed. Goodnight!']
+  ['Teddy làm bài tập ở bàn', 'At home, Teddy does his homework. His book is on the desk.'],
+  ['Teddy ăn tối, tắm rồi đi ngủ', 'Teddy has dinner, takes a bath and goes to bed. Goodnight, moon!']
 ], ['What does Teddy do after school?', 'When does Teddy go to bed?']);
 
 S2('L3', 10, 'The Magic Words', [

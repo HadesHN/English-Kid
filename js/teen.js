@@ -253,11 +253,13 @@ function TeenUnit(L, n) {
     ['write', '✍️', 'Viết', 'Viết đoạn văn có hướng dẫn']
   ];
   if (micShown()) acts.push(['speak', '🎤', 'Nói', 'Đọc to câu mẫu, máy chấm'], ['talk', '🗣️', 'Nói tự do', 'Nói 1–2 phút về chủ đề của Unit']);
+  acts.push(...unitGameActs(L, n));
   acts.push(['test', '🏅', 'Kiểm tra cuối Unit', 'Đúng từ 80% là được giấy khen']);
   show(`Unit ${n}: ${u.name}`, `
     <p class="lead">${u.words.map(i => tesc(i.w)).join(' · ')}</p>
     <div class="grid">${acts.map(([m, ico, t, d]) => `<button class="tile" data-on="go" data-arg="${m}">${starStr(best(k(m)))}<span class="ico">${ico}</span><b>${tesc(t)}</b><small>${tesc(d)}</small></button>`).join('')}</div>`, {
     go: m => {
+      if (m.startsWith('g_')) return startGame(L, m.slice(2), n);
       if (m === 'words') { srsAdd(u.words); go(Learn, u.words, k(m), true); }
       if (m === 'grammar') go(TeenGrammar, L, n);
       if (m === 'read') go(TeenRead, L, n);

@@ -1,9 +1,9 @@
 /* Service worker: lưu sẵn toàn bộ app để chạy offline khi đã cài lên điện thoại.
    Khi sửa nội dung app: nên tăng số phiên bản ở VERSION và ?v= trong index.html (cả danh sách FILES bên dưới). */
-const VERSION = 'englishkids-2.7';
+const VERSION = 'englishkids-3.4';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './css/style.css?v=2.7', './js/data.js?v=2.7', './js/stories.js?v=2.7', './js/speech.js?v=2.7', './js/rewards.js?v=2.7', './js/tabs.js?v=2.7', './js/body.js?v=2.7', './js/teen.js?v=2.7', './js/levels/l9.js?v=2.7', './js/levels/l10.js?v=2.7', './js/levels/l11.js?v=2.7', './js/levels/l12.js?v=2.7', './js/levels/l13.js?v=2.7', './js/levels/l14.js?v=2.7', './js/levels/l15.js?v=2.7', './js/levels/l99_extra.js?v=2.7', './js/exam.js?v=2.7', './js/app.js?v=2.7', './js/songs.js?v=2.7', './js/native.js?v=2.7',
+  './css/style.css?v=3.4', './js/data.js?v=3.4', './js/stories.js?v=3.4', './js/stories2.js?v=3.4', './js/speech.js?v=3.4', './js/rewards.js?v=3.4', './js/tabs.js?v=3.4', './js/body.js?v=3.4', './js/games.js?v=3.4', './js/teen.js?v=3.4', './js/levels/l9.js?v=3.4', './js/levels/l10.js?v=3.4', './js/levels/l11.js?v=3.4', './js/levels/l12.js?v=3.4', './js/levels/l13.js?v=3.4', './js/levels/l14.js?v=3.4', './js/levels/l15.js?v=3.4', './js/levels/l99_extra.js?v=3.4', './js/exam.js?v=3.4', './js/app.js?v=3.4', './js/songs.js?v=3.4', './js/native.js?v=3.4',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {

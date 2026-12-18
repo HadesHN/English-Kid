@@ -30,7 +30,9 @@ const VOCAB = {
     ['Animals', 'cat|🐱,dog|🐶,duck|🦆,cow|🐮,pig|🐷,fish|🐟,bird|🐦,lion|🦁'],
     ['Food I Like', 'apple|🍎,banana|🍌,orange|🍊,milk|🥛,water|💧,rice|🍚,cake|🍰,egg|🥚'],
     ['My Family', 'mummy|👩,daddy|👨,baby|👶,brother|👦,sister|👧,grandma|👵,grandpa|👴,family|👨‍👩‍👧‍👦'],
-    ['Toys & Play', 'ball|⚽,doll|🪆,car|🚗,teddy|🧸,kite|🪁,train|🚂,boat|⛵,bike|🚲']
+    ['Toys & Play', 'ball|⚽,doll|🪆,car|🚗,teddy|🧸,kite|🪁,train|🚂,boat|⛵,bike|🚲'],
+    ['Home Sweet Home', 'bed|🛏️,door|🚪,window|🪟,chair|🪑,lamp|💡,TV|📺,clock|🕐,key|🔑'],
+    ['Sun, Moon & Rain', 'sun|☀️,moon|🌙,rain|🌧️,cloud|☁️,tree|🌳,flower|🌸,rainbow|🌈,snow|❄️']
   ],
   L2: [
     ['Me and My Friends', 'name|📛,friend|🧑‍🤝‍🧑,boy|👦,girl|👧,play|🤹,share|🤝,help|🙋,three|3|n,four|4|n,five|5|n'],
@@ -40,7 +42,9 @@ const VOCAB = {
     ['Food & Drinks', 'bread|🍞,rice|🍚,noodles|🍜,chicken|🍗,fish|🐟,egg|🥚,carrot|🥕,ice cream|🍦,cake|🍰,milk|🥛,juice|🧃,water|💧'],
     ['Farm Animals', 'cow|🐄,horse|🐴,sheep|🐑,goat|🐐,chicken|🐔,duck|🦆,pig|🐖,dog|🐕,cat|🐈,farmer|🧑‍🌾'],
     ['Clothes & Weather', 'sunny|☀️,rainy|🌧️,windy|🌬️,cloudy|☁️,hot|🥵,cold|🥶,hat|👒,T-shirt|👕,shorts|🩳,trousers|👖,dress|👗,jacket|🧥,shoes|👟,socks|🧦,umbrella|☂️'],
-    ['Transport & Town', 'car|🚗,bus|🚌,bike|🚲,motorbike|🛵,train|🚆,plane|✈️,boat|🚤,taxi|🚕,park|🏞️,shop|🏪,school|🏫,house|🏠']
+    ['Transport & Town', 'car|🚗,bus|🚌,bike|🚲,motorbike|🛵,train|🚆,plane|✈️,boat|🚤,taxi|🚕,park|🏞️,shop|🏪,school|🏫,house|🏠'],
+    ['In My House', 'bedroom|🛏️,kitchen|🍳,bathroom|🛁,garden|🌻,door|🚪,window|🪟,sofa|🛋️,lamp|💡,clock|🕐,key|🔑'],
+    ['Bugs & Garden', 'bee|🐝,butterfly|🦋,ant|🐜,ladybird|🐞,spider|🕷️,worm|🐛,flower|🌷,tree|🌳,leaf|🍃,sun|☀️']
   ],
   L3: [
     ['All About Me', 'birthday|🎂,draw|🖍️,sing|🎤,dance|💃,swim|🏊,run|🏃,jump|🤸,climb|🧗,ride a bike|🚴'],
@@ -50,7 +54,9 @@ const VOCAB = {
     ['Food & Shopping', 'apple|🍎,banana|🍌,mango|🥭,watermelon|🍉,grapes|🍇,tomato|🍅,potato|🥔,carrot|🥕,sweets|🍬,bread|🍞,sausage|🌭,shop|🏪,money|💰'],
     ['Wild Animals & the Sea', 'lion|🦁,tiger|🐯,elephant|🐘,monkey|🐒,giraffe|🦒,zebra|🦓,crocodile|🐊,snake|🐍,bear|🐻,fish|🐠,shark|🦈,whale|🐳,octopus|🐙,crab|🦀'],
     ['Weather & Seasons', 'spring|🌸,summer|🌞,autumn|🍂,winter|⛄,stormy|⛈️,snowy|🌨️,coat|🧥,boots|👢,scarf|🧣,gloves|🧤,sunglasses|🕶️,swimsuit|🩱'],
-    ['My Town & Transport', 'hospital|🏥,supermarket|🛒,zoo|🐾,park|🏞️,school|🏫,library|📚,police station|🚓,cinema|🎬,bus|🚌,motorbike|🛵,train|🚆,plane|✈️,on foot|🚶,left|⬅️,right|➡️']
+    ['My Town & Transport', 'hospital|🏥,supermarket|🛒,zoo|🐾,park|🏞️,school|🏫,library|📚,police station|🚓,cinema|🎬,bus|🚌,motorbike|🛵,train|🚆,plane|✈️,on foot|🚶,left|⬅️,right|➡️'],
+    ['My Day', 'wake up|⏰,get dressed|👔,eat breakfast|🥞,go to school|🎒,play|⚽,do homework|📝,have dinner|🍲,take a bath|🛁,go to bed|🛌'],
+    ['Good Manners', 'please|🙏,thank you|🙇,sorry|😔,excuse me|🙋,kind|💖,wait|⏳,line up|🚸,good job|👍,listen|🎧']
   ]
 };
 
@@ -64,7 +70,9 @@ const CHANTS = {
     ['Cat says meow, dog says woof,', 'Duck says quack on the roof!', 'Cow says moo, pig says oink,', 'Fish says blub-blub — what do you think?'],
     ['Apple, apple, yummy, yum!', 'Banana, banana, in my tum!', 'Milk and rice and cake — nice!', 'I like apples! Yum, yum, yum!'],
     ['Mummy, daddy, baby too,', 'Brother, sister, I love you!', 'Grandma, grandpa, big and small,', 'I love my family, one and all!'],
-    ['Roll the ball, roll the ball,', 'Fly the kite up high and tall!', 'Choo-choo train and beep-beep car,', "Let's play toys — here we are!"]
+    ['Roll the ball, roll the ball,', 'Fly the kite up high and tall!', 'Choo-choo train and beep-beep car,', "Let's play toys — here we are!"],
+    ['Open the door, close the door,', 'Look out the window — what do you see?', 'Sit on the chair, sleep in bed,', 'Switch off the lamp — time for bed!'],
+    ['Sun is up, moon is down,', 'Rain, rain, falls on the town,', 'Cloud is white, tree is tall,', 'A rainbow, rainbow — I see it all!']
   ],
   L2: [
     ["What's your name? What's your name?", "My name's Lan, my name's Lan!", 'How old are you? How old are you?', "I'm four! I'm four! Look — one, two, three, four!"],
@@ -74,7 +82,9 @@ const CHANTS = {
     ['Do you like chicken? Yes! Yes! Yes!', 'Do you like carrots? No! No! No!', 'I like ice cream, I like cake,', "I don't like fish for goodness' sake!"],
     ['Down on the farm, what do you see?', 'A big brown horse looking at me!', 'Down on the farm, what do you see?', 'A small white duck — quack, one, two, three!'],
     ["It's sunny, it's sunny — put on your hat!", "It's rainy, it's rainy — umbrella, like that!", "It's cold, it's cold — put on your coat!", "It's windy — hold on, hold on, don't float!"],
-    ['Red light — stop! Green light — go!', 'The bus goes fast, the bike goes slow.', "Where's the car? Under the chair!", "Where's the plane? Up in the air!"]
+    ['Red light — stop! Green light — go!', 'The bus goes fast, the bike goes slow.', "Where's the car? Under the chair!", "Where's the plane? Up in the air!"],
+    ['Where is Mummy? In the kitchen!', 'Where is Daddy? In the garden!', 'Where is baby? In the bedroom!', 'Where is me? In the bathroom — splash, splash!'],
+    ['Buzz, buzz, buzz — a little bee!', 'Flap, flap, flap — a butterfly!', 'Creep, creep, creep — a tiny ant,', 'Wave bye-bye to the ladybird too!']
   ],
   L3: [
     ['I can jump, I can run,', 'I can swim in the sun!', 'Can you dance? Yes, I can!', "Can you fly? No, I can't —", "I'm not a bird, I'm a kid!"],
@@ -84,7 +94,9 @@ const CHANTS = {
     ['Can I have three mangoes, please?', "Here you are! That's two coins, please!", "Thank you! Thank you! You're welcome, too!", 'Shopping, shopping, me and you!'],
     ["It's big, it's grey, it has a long nose —", 'An elephant! Everybody knows!', "It's long, it's green, it says hiss, hiss —", "A snake! A snake! Don't miss this!"],
     ['Spring, summer, autumn, winter —', 'Four seasons in a year!', 'In summer I wear shorts and a hat,', 'In winter I wear a coat — like that!'],
-    ['How do you go to school?', 'By bus, by bike, by motorbike — cool!', 'Turn left, turn right, go straight ahead,', 'Here is my school — red, red, red!']
+    ['How do you go to school?', 'By bus, by bike, by motorbike — cool!', 'Turn left, turn right, go straight ahead,', 'Here is my school — red, red, red!'],
+    ['Wake up, wake up — get out of bed!', 'Wash your face and brush your teeth,', 'Eat your breakfast, go to school,', 'Play, play, play — then bed, goodnight!'],
+    ['Please and thank you — magic words!', 'Sorry, excuse me — nice and kind,', 'Wait in line, listen too,', 'Good job, good job — well done, you!']
   ]
 };
 

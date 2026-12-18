@@ -287,7 +287,7 @@ function LevelPage(L, home = false) {
     html += pathCard(L) + reviewCard(L);
     h.step = () => runStep(L); h.review = () => startReview(L);
     if (l.kind === 'teen') { html += srsCard(L); h.srs = () => go(SrsReview, L); }
-    html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : `
+    html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (isGameL(L) ? roomCard(L, h) : '') + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : `
       <h2 class="sec">🖼️ Học qua tranh</h2>
       <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button></div>
       <h2 class="sec">📚 Bài học của con</h2>`);
@@ -308,6 +308,7 @@ function LevelPage(L, home = false) {
     }).join('')}</div>`;
     h.unit = n => go(UnitPage, L, +n);
   }
+  if (L === 'L1' || L === 'L2' || L === 'L3') html += abcSection(L, h);
   if (L === 'L3' || l.kind === 'phonics') {
     html += `<h2 class="sec">Âm và chữ cái</h2><div class="grid">
       <button class="tile" data-on="cards"><span class="ico">🔤</span><b>Thẻ âm</b><small>${PHON[L].split(',').length} thẻ · bấm để nghe</small></button>
@@ -364,12 +365,15 @@ function UnitPage(L, n) {
   if (micShown()) acts.push(['speak', '🎤', 'Luyện phát âm', l.kind === 'words' ? 'Nghe mẫu, nói theo, máy chấm' : 'Đọc từ, máy chấm phát âm']);
   if (story) acts.push(['story', '📚', story.title, 'Truyện tranh của Unit']);
   if (read) acts.push(['read', '📰', read.title, 'Bài đọc và câu hỏi']);
+  acts.push(...unitGameActs(L, n));
   acts.push(['test', '🏅', 'Kiểm tra cuối Unit', 'Đúng từ 80% là được giấy khen']);
   show(`Unit ${n}: ${u.name}`, `
     <p class="lead">${u.items.map(i => esc(i.w)).join(' · ')}</p>
     <div class="grid">${acts.map(([m, ico, t, d]) => `<button class="tile" data-on="go" data-arg="${m}">${starStr(best(k(m)))}<span class="ico">${ico}</span><b>${esc(t)}</b><small>${d}</small></button>`).join('')}</div>`, {
     go: m => {
       const its = u.items;
+      if (m.startsWith('g_')) return startGame(L, m.slice(2), n);
+      if (isGameId(m)) return playGame(L, m, n);
       if (m === 'learn') go(Learn, its, k(m), l.kind === 'vocab');
       if (m === 'listen') go(PickGame, { key: k(m), rounds: buildPicRounds(its, L === 'L1' ? 3 : 4) });
       if (m === 'memory') go(Memory, its, k(m), L === 'L1');
@@ -670,11 +674,11 @@ function PickGame(cfg, i = 0, miss = 0) {
       STACK.splice(STACK.length - 2, 1);                // xong thì "Tiếp tục" về thẳng Unit
       return finish(cfg.key, miss === 0 ? 3 : miss <= 2 ? 2 : 1, cfg.quiz);
     }
-    finish(cfg.key, scoreBy(miss, cfg.base.length), [PickGame, { key: cfg.key, rounds: fresh(cfg.base) }]);
+    finish(cfg.key, scoreBy(miss, cfg.base.length), [PickGame, cfg.make ? cfg.make() : { key: cfg.key, skin: cfg.skin, rounds: fresh(cfg.base) }]);
   };
   if (r.done) return advance();
   show(`Câu ${i + 1}/${cfg.rounds.length}`, `
-    <div class="stage">
+    <div class="stage ${cfg.skin ? 'sk-' + cfg.skin : ''}">
       ${cfg.test ? '<p class="retry">🏅 Bài kiểm tra · con nghĩ kỹ rồi hãy chọn nhé</p>' : ''}
       ${r.retry ? '<p class="retry">🔁 Câu này lúc nãy khó, mình thử lại nhé</p>' : ''}
       <div class="prompt">${r.say ? `<button class="btn big sun" data-on="say" aria-label="Nghe lại">🔊</button>` : ''}${r.prompt || (r.say ? 'Nghe và chạm vào hình đúng' : '')}</div>
@@ -1121,56 +1125,67 @@ function PinSetup(change) {
   }, { noProfile: true });
   $('#p1').focus();
 }
-function Parent() {
-  const s = S.settings;
-  const rows = S.profiles.map(p => {
-    const per = LEVELS.map(l => { const ks = Object.keys(p.stars).filter(k => k.startsWith(l.id + '|')); return ks.length ? `${l.id}: ${ks.length} hđ / ${levelStars(l.id, p)}⭐` : ''; }).filter(Boolean).join('<br>') + examParentHtml(p) || '—';
-    return `<tr><td>${p.avatar} <b>${esc(p.name)}</b></td><td>${p.level}</td><td>${totalStars(p)} ⭐ · ${rw(p).coins} 🪙 · ${p.stickers.length} sticker · 🔥 ${streak(p)}</td><td>${per}</td><td>${new Date(p.last).toLocaleDateString('vi-VN')}</td>
-      <td><select class="lvsel" data-lv="${p.id}" aria-label="Level của ${esc(p.name)}">${LEVELS.map(l => `<option value="${l.id}" ${l.id === p.level ? 'selected' : ''}>${l.id} · ${esc(l.name)}</option>`).join('')}</select> <button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm</button> <button class="mini" data-on="del" data-arg="${p.id}">Xóa bạn</button></td></tr>`;
-  }).join('');
-  show('Góc phụ huynh', `
-    <h2 class="sec">Kết quả học</h2>
-    ${S.profiles.length ? `<div style="overflow-x:auto"><table class="prog"><tr><th>Bạn học</th><th>Level</th><th>Tổng</th><th>Đã chơi (hoạt động / sao)</th><th>Lần cuối</th><th></th></tr>${rows}</table></div>` : '<p class="lead">Chưa có bạn học nào.</p>'}
-    ${S.profiles.length ? '<h2 class="sec">📊 7 ngày qua</h2>' + S.profiles.map(weekReport).join('') : ''}
-    ${S.profiles.map(p => { const ws = [...new Set(Object.values(p.weak || {}).flatMap(o => Object.keys(o)))]; return ws.length ? `<div class="note"><b>${p.avatar} ${esc(p.name)} — từ con hay chọn sai:</b> ${ws.slice(0, 30).map(esc).join(' · ')}</div>` : ''; }).join('')}
-    ${parentRewardsHtml()}
-    <h2 class="sec">Giọng đọc</h2>
-    <div class="form">
-      ${VOICES.length ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Anh. Trên Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → English (United Kingdom/United States). Sau đó mở lại app. Nên dùng Chrome hoặc Edge.</div>'}
-      <label for="vc">Giọng</label>
+/* ================= GÓC PHỤ HUYNH (2.8) =================
+   5 mục chuyển nhanh: Các con · Quà · Âm thanh · Micro · Khác. Mỗi lần chỉ vẽ một mục. */
+let PTAB = 'kids';
+const PTABS = [['kids', '👧', 'Các con'], ['gift', '🎁', 'Quà'], ['sound', '🔊', 'Âm thanh'], ['mic', '🎤', 'Micro'], ['more', '⚙️', 'Khác']];
+const fold = (title, body, open) => `<details class="fold" ${open ? 'open' : ''}><summary>${title}</summary><div class="foldbody">${body}</div></details>`;
+
+function parentKid(p) {
+  const l = lvl(p.level) || {}, per = LEVELS.map(x => { const ks = Object.keys(p.stars).filter(k => k.startsWith(x.id + '|')); return ks.length ? `<tr><td>${x.id} · ${esc(x.name)}</td><td>${ks.length} hoạt động</td><td>${levelStars(x.id, p)} ⭐</td></tr>` : ''; }).join('');
+  const ws = [...new Set(Object.values(p.weak || {}).flatMap(o => Object.keys(o)))], ex = examParentHtml(p);
+  const opt = l2 => `<option value="${l2.id}" ${l2.id === p.level ? 'selected' : ''}>${l2.id} · ${esc(l2.name)} (${esc(l2.vi)})</option>`;
+  return `<section class="pcard">
+    <div class="phead"><span class="pav">${p.avatar}</span><div><b>${esc(p.name)}</b><small>${esc(l.name || p.level)} · học lần cuối ${new Date(p.last).toLocaleDateString('vi-VN')}</small></div></div>
+    <div class="pstats"><span><b>${totalStars(p)}</b>⭐ sao</span><span><b>${rw(p).coins}</b>🪙 xu</span><span><b>${streak(p)}</b>🔥 ngày liền</span><span><b>${p.stickers.length}</b>🎟️ sticker</span></div>
+    <label class="plv">Đang học Level
+      <select class="lvsel" data-lv="${p.id}" aria-label="Level của ${esc(p.name)}">
+        <optgroup label="3–10 tuổi">${LEVELS.filter(x => x.kind !== 'teen').map(opt).join('')}</optgroup>
+        <optgroup label="11–18 tuổi (lớp 6–12)">${LEVELS.filter(x => x.kind === 'teen').map(opt).join('')}</optgroup>
+      </select></label>
+    ${fold('📊 7 ngày qua', weekReport(p))}
+    ${fold('📚 Kết quả theo Level', per ? `<table class="prog"><tr><th>Level</th><th>Đã làm</th><th>Sao</th></tr>${per}</table>` : '<p class="cap">Chưa làm bài nào.</p>')}
+    ${ws.length ? fold(`❗ Từ hay chọn sai (${ws.length})`, `<p>${ws.slice(0, 30).map(esc).join(' · ')}</p>`) : ''}
+    ${ex ? fold('📝 Xếp lớp và thi thử', ex.replace(/^<br>/, '')) : ''}
+    ${fold('🗑️ Xóa dữ liệu', `<p class="cap" style="text-align:left">Không khôi phục được. Hãy cân nhắc trước khi bấm.</p><div class="ctrl" style="justify-content:flex-start"><button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm của ${esc(p.name)}</button> <button class="mini danger" data-on="del" data-arg="${p.id}">Xóa bạn học này</button></div>`)}
+  </section>`;
+}
+
+function parentPanel(tab, s) {
+  if (tab === 'kids') return S.profiles.length ? S.profiles.map(parentKid).join('') : '<p class="lead">Chưa có bạn học nào.</p>';
+  if (tab === 'gift') return parentRewardsHtml().replace(/<h2 class="sec">[^<]*<\/h2>/, '');
+  if (tab === 'sound') return `<div class="form">
+      <label for="vc">Giọng đọc</label>
       <select id="vc"><option value="">Tự chọn</option>${VOICES.map(v => `<option ${v.name === s.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
       <label for="rt">Tốc độ đọc: <span id="rtv">${s.rate}</span></label>
       <input id="rt" type="range" min="0.6" max="1.1" step="0.05" value="${s.rate}">
-      <label><input id="sf" type="checkbox" ${s.sfx ? 'checked' : ''}> Âm thanh “ting” khi trả lời đúng/sai</label>
-      <label for="fb">Lời khen/nhắc khi con chơi và khi con nói</label>
+      <label for="fb">Lời khen và nhắc khi học</label>
       <select id="fb">
         <option value="auto" ${!s.fb || s.fb === 'auto' ? 'selected' : ''}>Tự động (tiếng Việt nếu máy có giọng Việt, không thì tiếng Anh)</option>
-        <option value="vi" ${s.fb === 'vi' ? 'selected' : ''}>Tiếng Việt: “Đúng rồi! Con giỏi quá!”, “Sai rồi, con chọn lại nhé”</option>
-        <option value="en" ${s.fb === 'en' ? 'selected' : ''}>Tiếng Anh: “Great job!”, “Oops! Try again.”</option>
+        <option value="vi" ${s.fb === 'vi' ? 'selected' : ''}>Tiếng Việt: “Đúng rồi! Con giỏi quá!”</option>
+        <option value="en" ${s.fb === 'en' ? 'selected' : ''}>Tiếng Anh: “Great job!”</option>
         <option value="off" ${s.fb === 'off' ? 'selected' : ''}>Tắt (chỉ có tiếng “ting” và chữ trên màn hình)</option>
       </select>
-      ${viVoice() ? '' : '<div class="note">Máy chưa có giọng đọc tiếng Việt nên lời khen/nhắc sẽ bằng tiếng Anh. Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”. iPad/iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt. Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.</div>'}
-      ${IS_IOS ? '<div class="note"><b>iPhone/iPad không có tiếng?</b> (1) Gạt tắt <b>chế độ im lặng</b> (công tắc bên hông hoặc nút Tác vụ) và tăng âm lượng. (2) Chạm vào màn hình một lần rồi bấm 🔊 — iPhone chỉ cho phát tiếng sau khi đã chạm. (3) Nếu tiếng rất nhỏ sau khi dùng 🎤: tiếng đang ra loa nghe gọi; khóa màn hình rồi mở lại, hoặc tải lại trang. (4) Cài giọng đọc: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → tải giọng Tiếng Anh và Tiếng Việt. (5) Nên mở bằng <b>Safari</b> và cập nhật iOS mới nhất.</div>' : ''}
-      <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="test">🔊 Nghe thử</button><button class="btn sun" data-on="fbtest">🔊 Nghe thử lời khen/nhắc</button><button class="btn ghost" data-on="who">Đổi bạn học</button><button class="btn ghost" data-on="pin">🔒 Đổi mã PIN</button></div>
-    </div>
-    <h2 class="sec">🎤 Luyện phát âm (máy nghe con nói)</h2>
-    ${micShown() ? `<div class="form">
-      <div class="note">Khi bật, con bấm 🎤 và nói; trình duyệt nhận dạng giọng nói rồi app so với từ/câu mẫu để báo <b>đúng – gần đúng – chưa đúng</b> và gợi ý cách sửa.
-        App <b>không ghi âm và không lưu giọng nói</b>, chỉ lưu danh sách từ con hay đọc chưa đúng ngay trên máy này.
-        Nếu máy không chấm được ngay trên máy, trình duyệt sẽ gửi âm thanh tới dịch vụ nhận dạng của hãng trình duyệt (Google với Chrome, Microsoft với Edge, Apple với Safari) và cần internet. Bố mẹ cân nhắc trước khi chọn chế độ đó.</div>
+      <label class="chkrow"><input id="sf" type="checkbox" ${s.sfx ? 'checked' : ''}> Âm thanh “ting” khi trả lời đúng hoặc sai</label>
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="test">🔊 Nghe thử giọng</button><button class="btn sun" data-on="fbtest">🔊 Nghe thử lời khen</button></div>
+      ${VOICES.length ? '' : '<div class="note"><b>Máy chưa có giọng đọc tiếng Anh.</b> Trên Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → English. Sau đó mở lại app. Nên dùng Chrome hoặc Edge.</div>'}
+      ${viVoice() ? '' : fold('Máy chưa có giọng tiếng Việt: cách cài', 'Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”.<br>iPad/iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt.<br>Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.<br>Khi chưa có, lời khen sẽ bằng tiếng Anh.')}
+      ${IS_IOS ? fold('iPhone/iPad không có tiếng?', '1. Gạt tắt <b>chế độ im lặng</b> và tăng âm lượng.<br>2. Chạm vào màn hình một lần rồi bấm 🔊: iPhone chỉ phát tiếng sau khi đã chạm.<br>3. Tiếng rất nhỏ sau khi dùng 🎤: khóa màn hình rồi mở lại, hoặc tải lại trang.<br>4. Cài giọng: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói.<br>5. Nên mở bằng <b>Safari</b> và cập nhật iOS mới nhất.') : ''}
+    </div>`;
+  if (tab === 'mic') return micShown() ? `<div class="form">
       <p class="cap" id="micst" style="text-align:left">${micStatusText()}</p>
       <label for="mm">Chế độ</label>
       <select id="mm">
         <option value="off" ${s.mic ? '' : 'selected'}>Tắt</option>
-        <option value="auto" ${s.mic === 'auto' ? 'selected' : ''}>Bật – chấm trên máy nếu được, không thì dùng dịch vụ trực tuyến</option>
-        <option value="local" ${s.mic === 'local' ? 'selected' : ''}>Bật – chỉ chấm trên máy (không gửi giọng nói ra ngoài)</option>
+        <option value="auto" ${s.mic === 'auto' ? 'selected' : ''}>Bật: chấm trên máy nếu được, không thì dùng dịch vụ trực tuyến</option>
+        <option value="local" ${s.mic === 'local' ? 'selected' : ''}>Bật: chỉ chấm trên máy (không gửi giọng nói ra ngoài)</option>
       </select>
       <label for="ml">Chấm theo giọng</label>
       <select id="ml"><option value="en-US" ${s.micLang !== 'en-GB' ? 'selected' : ''}>Anh – Mỹ (en-US)</option><option value="en-GB" ${s.micLang === 'en-GB' ? 'selected' : ''}>Anh – Anh (en-GB)</option></select>
       <label for="ms">Mức chấm</label>
       <select id="ms">
-        <option value="auto" ${!s.micStrict || s.micStrict === 'auto' ? 'selected' : ''}>Tự động (L1–L3 dễ, L4–L8 chuẩn)</option>
-        <option value="easy" ${s.micStrict === 'easy' ? 'selected' : ''}>Dễ – khen khi gần đúng</option>
+        <option value="auto" ${!s.micStrict || s.micStrict === 'auto' ? 'selected' : ''}>Tự động (L1–L3 dễ, còn lại chuẩn)</option>
+        <option value="easy" ${s.micStrict === 'easy' ? 'selected' : ''}>Dễ: khen khi gần đúng</option>
         <option value="normal" ${s.micStrict === 'normal' ? 'selected' : ''}>Chuẩn</option>
       </select>
       <div class="ctrl" style="justify-content:flex-start">
@@ -1178,11 +1193,21 @@ function Parent() {
         ${ASR.local === 'downloadable' ? '<button class="btn ghost" data-on="minst">⬇️ Tải gói nhận dạng về máy</button>' : ''}
       </div>
       <div id="mres"></div>
-    </div>
-    ${S.profiles.map(p => { const hw = hardWords(p, 20); return hw.length ? `<div class="note"><b>${p.avatar} ${esc(p.name)} — từ cần luyện thêm:</b> ${chips(hw)} <button class="mini" data-on="mclr" data-arg="${p.id}">Xóa danh sách</button></div>` : ''; }).join('')}`
-    : '<div class="note">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở app bằng Chrome hoặc Edge trên máy tính, hoặc Safari trên iPad/iPhone.</div>'}
-    <h2 class="sec">Lời khuyên</h2>
-    <div class="note">Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi) hoặc 15–20 phút (6–10 tuổi), và luôn có người lớn ngồi cùng bé dưới 6 tuổi. App dùng để ôn ở nhà, không thay cho giờ học trên lớp. Kết quả lưu ngay trên trình duyệt của máy này; nếu xóa dữ liệu trình duyệt thì kết quả cũng mất.</div>`, {
+      ${fold('Máy nghe và lưu những gì?', 'Con bấm 🎤 và nói; trình duyệt nhận dạng giọng nói rồi app so với từ hoặc câu mẫu để báo <b>đúng, gần đúng, chưa đúng</b>.<br>App <b>không ghi âm và không lưu giọng nói</b>, chỉ lưu danh sách từ con hay đọc chưa đúng, ngay trên máy này.<br>Nếu máy không chấm được ngay trên máy, trình duyệt gửi âm thanh tới dịch vụ nhận dạng của hãng (Google với Chrome, Microsoft với Edge, Apple với Safari) và cần internet. Bố mẹ cân nhắc trước khi chọn chế độ “Bật: chấm trên máy nếu được…”. Muốn không gửi gì ra ngoài, chọn “chỉ chấm trên máy”.')}
+      ${S.profiles.map(p => { const hw = hardWords(p, 20); return hw.length ? `<div class="note"><b>${p.avatar} ${esc(p.name)} cần luyện thêm:</b> ${chips(hw)} <button class="mini" data-on="mclr" data-arg="${p.id}">Xóa danh sách</button></div>` : ''; }).join('')}
+    </div>` : '<div class="note">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở app bằng Chrome hoặc Edge trên máy tính, hoặc Safari trên iPad/iPhone.</div>';
+  return `<div class="form">
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn ghost" data-on="who">👥 Đổi bạn học</button><button class="btn ghost" data-on="pin">🔒 Đổi mã PIN</button></div>
+      ${fold('💡 Lời khuyên cho bố mẹ', 'Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi), 15–20 phút (6–10 tuổi) hoặc 20–30 phút (11 tuổi trở lên). Bé dưới 6 tuổi luôn cần có người lớn ngồi cùng.<br>App dùng để ôn ở nhà, không thay cho giờ học trên lớp.<br>Kết quả lưu ngay trên trình duyệt của máy này. Nếu xóa dữ liệu trình duyệt thì kết quả cũng mất.', true)}
+    </div>`;
+}
+
+function Parent() {
+  const s = S.settings, kids = S.profiles.length;
+  show('Góc phụ huynh', `
+    <nav class="ptabs" role="tablist" aria-label="Các mục">${PTABS.map(([k, ico, t]) => `<button role="tab" aria-selected="${k === PTAB}" class="${k === PTAB ? 'on' : ''}" data-on="ptab" data-arg="${k}"><span>${ico}</span>${t}${k === 'kids' && kids ? ` <i>${kids}</i>` : ''}</button>`).join('')}</nav>
+    <div class="ppanel">${parentPanel(PTAB, s)}</div>`, {
+    ptab: k => { PTAB = k; Parent(); window.scrollTo(0, 0); },
     test: () => { sfx('ok'); speak('Hello! I am your English friend. Let\'s learn together!'); },
     word: w => speak(w, null, 0.85),
     mtest: async (_, el) => {
@@ -1213,15 +1238,14 @@ function Parent() {
     const p = S.profiles.find(x => x.id === el.dataset.lv);
     p.level = el.value; save(); toast(`${p.name} học ${el.value} từ bây giờ`); redo();
   });
-  $('#vc').onchange = e => { s.voice = e.target.value; save(); };
-  $('#rt').oninput = e => { s.rate = +e.target.value; $('#rtv').textContent = s.rate; save(); };
-  $('#sf').onchange = e => { s.sfx = e.target.checked; save(); };
-  $('#fb').onchange = e => { s.fb = e.target.value; save(); };
-  if (micShown()) {
-    $('#mm').onchange = e => { s.mic = e.target.value === 'off' ? '' : e.target.value; save(); };
-    $('#ml').onchange = async e => { s.micLang = e.target.value; save(); await checkLocal(); if (H.mtest) redo(); };
-    $('#ms').onchange = e => { s.micStrict = e.target.value; save(); };
-  }
+  const on = (id, ev, f) => { const el = $(id); if (el) el[ev] = f; };
+  on('#vc', 'onchange', e => { s.voice = e.target.value; save(); });
+  on('#rt', 'oninput', e => { s.rate = +e.target.value; $('#rtv').textContent = s.rate; save(); });
+  on('#sf', 'onchange', e => { s.sfx = e.target.checked; save(); });
+  on('#fb', 'onchange', e => { s.fb = e.target.value; save(); });
+  on('#mm', 'onchange', e => { s.mic = e.target.value === 'off' ? '' : e.target.value; save(); });
+  on('#ml', 'onchange', async e => { s.micLang = e.target.value; save(); await checkLocal(); if (H.mtest) redo(); });
+  on('#ms', 'onchange', e => { s.micStrict = e.target.value; save(); });
 }
 
 /* ---------------- Khởi động ---------------- */

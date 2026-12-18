@@ -576,3 +576,143 @@ body.teen{--ink:#1f3a5c;--ink-soft:#4a6a8f;--desk:#f3f5f8;--sun:#f5b301;--text:#
 .cdi{display:flex;gap:10px;background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:10px 12px;line-height:1.45}
 .cdi small{display:block;color:var(--muted)}
 .cdi.ok{border-color:#2e8b57;background:#f2faf5}
+/* ---- 2.8 Góc phụ huynh gọn ---- */
+.ptabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;padding:8px 0 10px;margin:0 0 6px;background:var(--desk,#f6f4ff);scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 2px;border:1px solid #dcd7f3;border-radius:12px;background:#fff;color:var(--text,#2b2350);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ptabs button span{font-size:20px;line-height:1}
+.ptabs button i{font-style:normal;font-size:11px;background:var(--ink,#3b2a9e);color:#fff;border-radius:99px;padding:0 6px;margin-left:2px}
+.ptabs button.on{background:var(--ink,#3b2a9e);border-color:var(--ink,#3b2a9e);color:#fff}
+.ptabs button.on i{background:#fff;color:var(--ink,#3b2a9e)}
+.ptabs button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+.ppanel{display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto}
+.pcard{background:#fff;border:1px solid #dcd7f3;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.phead{display:flex;align-items:center;gap:12px}
+.phead b{font-size:19px;display:block}
+.phead small{color:var(--muted,#6b6590)}
+.pav{font-size:38px;line-height:1}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pstats span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;color:var(--muted,#6b6590);background:#f6f4ff;border-radius:10px;padding:8px 2px}
+.pstats b{font-size:20px;color:var(--ink,#3b2a9e)}
+.plv{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.plv .lvsel{width:100%;padding:10px}
+.fold{border:1px solid #e6e2f7;border-radius:12px;background:#fcfbff}
+.fold>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"▾";color:var(--muted,#6b6590);transition:transform .15s}
+.fold[open]>summary::after{transform:rotate(180deg)}
+.fold>summary:focus-visible{outline:3px solid #f5b301;outline-offset:-3px;border-radius:12px}
+.foldbody{padding:0 14px 14px;line-height:1.55}
+.foldbody .week{margin:0}
+.mini.danger{border-color:#e05555;color:#a32020}
+.chkrow{display:flex;align-items:center;gap:8px}
+@media (max-width:420px){.pstats b{font-size:17px}}
+/* ---- 2.9 Phòng trò chơi (bé 3–6 tuổi) ---- */
+.nextcard.room{background:#ff7a59;box-shadow:0 5px 0 #c4502f}
+.nextcard.room:active{box-shadow:0 2px 0 #c4502f}
+.nextcard.room .nico{background:#fff1ea}
+[class*="sk-"] .prompt{flex-wrap:wrap}
+/* Bong bóng */
+.sk-bubble{background:linear-gradient(#dff2ff,#fff 70%);border-radius:24px;padding:14px 8px 22px;width:100%}
+.sk-bubble .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px}
+.opt.bub{width:min(38vw,150px);height:min(38vw,150px);min-height:0;border-radius:50%;padding:0;font-size:62px;border:3px solid rgba(255,255,255,.95);background:radial-gradient(circle at 30% 26%,#fff 0,rgba(255,255,255,.6) 16%,rgba(160,215,255,.5) 62%,rgba(120,180,255,.65) 100%);box-shadow:inset -6px -8px 14px rgba(80,150,230,.3),0 6px 14px rgba(80,150,230,.25);animation:bob 3.4s ease-in-out infinite}
+.opt.bub:nth-child(2n){animation-duration:4s;animation-delay:-1s}
+.opt.bub:nth-child(3n){animation-duration:4.6s;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.opt.bub.ok{animation:bpop .5s ease-out forwards;border-color:var(--leaf)}
+@keyframes bpop{35%{transform:scale(1.3)}100%{transform:scale(1.3);opacity:.12}}
+.opt.bub.no{animation:shake .35s}
+.opt.bub.no:disabled{opacity:.35}
+.opt.bub.hint{animation:hintpulse 1s ease-in-out infinite}
+/* Tìm trong tranh */
+.sk-spy{background:linear-gradient(#cdeeff 0,#cdeeff 40%,#bfe8a8 40%,#98d684 100%);border-radius:24px;padding:14px 6px 22px;width:100%}
+.sk-spy .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;width:100%}
+.opt.scn{background:transparent;border:0;box-shadow:none;min-height:0;width:min(27vw,108px);height:min(27vw,108px);padding:0;font-size:58px;border-radius:50%}
+.opt.scn:nth-child(3n){transform:rotate(-9deg) translateY(8px)}
+.opt.scn:nth-child(3n+1){transform:rotate(8deg)}
+.opt.scn:nth-child(4n){transform:rotate(-4deg) translateY(-6px)}
+.opt.scn.ok{background:#fff8c9;outline:5px solid var(--leaf)}
+.opt.scn.no:disabled{opacity:.25}
+/* Bóng của ai */
+.sk-shadow .prompt{flex-direction:column;gap:6px}
+.shd{font-size:132px;line-height:1.1;filter:brightness(0) opacity(.8);transition:filter .45s}
+.sk-shadow:has(.opt.ok) .shd{filter:none}
+/* Cho bạn ăn */
+.sk-feed .prompt{gap:10px}
+.chr{font-size:84px;line-height:1}
+.said{background:#fff;border:3px solid #ddd8f6;border-radius:18px;padding:8px 14px;font-size:19px;max-width:240px}
+/* Đếm */
+.cnt{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;max-width:340px;font-size:52px;line-height:1.15;background:#fff;border:3px solid #ddd8f6;border-radius:20px;padding:10px 14px}
+.opt.cnum{font-size:60px;min-height:100px;color:var(--ink)}
+.gametile .ico{font-size:52px}
+@media (prefers-reduced-motion:reduce){.opt.bub{animation:none}.opt.bub.ok{animation:none;opacity:.25}}
+.cntw{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:19px}
+.sk-count .prompt{flex-direction:column}
+
+/* ---- 3.0 Simon nói ---- */
+.sk-simon{width:min(520px,100%);text-align:center}
+.simonpic{font-size:112px;line-height:1.1}
+.simoncmd{font-family:var(--kid);font-size:30px;font-weight:700;color:var(--ink)}
+.simonvi{font-size:17px;color:var(--muted)}
+.simonbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
+.sbtn{flex:1 1 140px;max-width:220px;min-height:104px;border:0;border-radius:22px;font:inherit;font-size:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;cursor:pointer}
+.sbtn span{font-size:18px;font-weight:700}
+.sbtn.go{background:#2e8b57;box-shadow:0 6px 0 #1f6440}
+.sbtn.stay{background:#f08a24;box-shadow:0 6px 0 #b45f0f}
+.sbtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.sbtn:disabled{opacity:.4;pointer-events:none}
+.sbtn:focus-visible{outline:4px solid #f5b301;outline-offset:3px}
+.simonfb{margin:0;min-height:48px;font-size:18px;font-weight:600;color:var(--text)}
+/* ---- 3.1 Lô tô ---- */
+.sk-bingo{width:min(440px,100%);text-align:center}
+.bcall{margin:0;font-size:17px;color:var(--muted)}
+.bcard{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px;background:#fff3c4;border:4px solid #f0b429;border-radius:20px;padding:10px;width:100%}
+.bcell{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:#fff;font-size:min(15vw,62px);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #e2c872;padding:0}
+.bcell:active:not(:disabled){transform:translateY(2px)}
+.bcell.got{background:#d9f5df;box-shadow:none}
+.bcell.got span{opacity:.45}
+.bcell.got i{position:absolute;font-style:normal;font-size:min(10vw,40px);animation:bpop2 .4s ease-out}
+@keyframes bpop2{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.bcell.no{animation:shake .35s}
+.bcell.hint{animation:hintpulse 1s ease-in-out infinite}
+.bcell:focus-visible{outline:4px solid #f5b301;outline-offset:2px}
+/* ---- 3.2 Trò chơi từ vựng Level 4–15 ---- */
+.tfq{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:26px}
+.tfq b{background:#fff;border:3px solid #ddd8f6;border-radius:16px;padding:8px 14px}
+.opt.tfo{min-height:90px;font-size:26px}
+.clq{font-size:23px;line-height:1.45;font-weight:600;max-width:420px;text-align:center}
+.clq small{display:block;margin-top:6px;font-size:16px;color:var(--muted);font-weight:400}
+.sk-spell,.sk-match,.sk-speed{width:min(520px,100%);text-align:center}
+.spclue{font-size:26px;font-weight:700;color:var(--ink)}
+.spclue .e{font-size:44px}.spclue .e.big{font-size:96px}
+.spslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.slot{width:38px;height:48px;border-bottom:4px solid #9c8fe0;font-size:30px;font-weight:700;color:var(--ink);display:inline-flex;align-items:flex-end;justify-content:center}
+.slot.f{border-color:var(--leaf);animation:bpop2 .3s ease-out}
+.sptiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ltr{width:56px;height:62px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #cfc8f0;font:inherit;font-size:30px;font-weight:700;color:var(--ink);cursor:pointer}
+.ltr:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #cfc8f0}
+.ltr:disabled{opacity:.25;box-shadow:none}
+.ltr.no{animation:shake .35s}.ltr.hint{animation:hintpulse 1s ease-in-out infinite}
+.ltr:focus-visible,.mbtn:focus-visible{outline:4px solid #f5b301;outline-offset:2px}
+.mcols{display:flex;gap:12px;width:100%}
+.mcol{flex:1;display:flex;flex-direction:column;gap:9px}
+.mbtn{min-height:58px;border:0;border-radius:14px;background:#fff;box-shadow:0 3px 0 #cfc8f0;font:inherit;font-size:19px;font-weight:600;color:var(--ink);padding:6px 8px;cursor:pointer;overflow-wrap:anywhere}
+.mbtn.vi{background:#f3efff}
+.mbtn.sel{outline:4px solid #7c5cff}
+.mbtn.got{background:#d9f5df;box-shadow:none;opacity:.6}
+.mbtn.no{animation:shake .35s}
+.sphead{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:22px}
+.sptime{font-size:40px;font-weight:800;color:var(--ink)}
+.spbar{width:100%;height:10px;background:#e6e1fa;border-radius:6px;overflow:hidden}.spbar i{display:block;height:100%;width:100%;background:#7c5cff;transition:width 1s linear}
+.spw{font-size:38px;font-weight:800;color:var(--ink);margin:14px 0}
+.spo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt.sp{min-height:76px;font-size:19px}
+@media (prefers-reduced-motion:reduce){.spbar i{transition:none}}
+/* ---- 3.3 Chữ cái ABC + trò chơi trong Unit ---- */
+.abcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.abccard{border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #cfc8f0;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer}
+.abccard b{font-family:var(--kid);font-size:38px;color:var(--ink);line-height:1.1}
+.abccard span{font-size:38px}.abccard small{font-size:15px;color:var(--muted)}
+.abccard.hit{background:#fff3c4}
+.abccard:focus-visible{outline:4px solid #f5b301;outline-offset:2px}
+.abcpic{font-size:96px;line-height:1.1}.abcbig{font-family:var(--kid);font-size:96px;font-weight:700;color:var(--ink);line-height:1.1}

@@ -221,37 +221,45 @@ function Profiles() {
   show('English Kids', `
     <p class="lead">Ai học hôm nay?</p>
     <div class="who">
-      ${S.profiles.map(p => `<button class="tile" data-on="pick" data-arg="${p.id}"><span class="ico">${p.avatar}</span><b>${esc(p.name)}</b><small>${lvl(p.level).name} · ⭐ ${totalStars(p)}</small></button>`).join('')}
-      <button class="tile" data-on="add"><span class="ico">➕</span><b>Thêm bạn học</b></button>
+      ${S.profiles.map(p => `<div class="wcard"><button class="tile" data-on="pick" data-arg="${p.id}"><span class="ico">${p.avatar}</span><b>${esc(p.name)}</b><small>${lvl(p.level).name} · ⭐ ${totalStars(p)}</small></button><button class="wedit" data-on="edit" data-arg="${p.id}" aria-label="Sửa tên và hình của ${esc(p.name)}">✏️ Sửa tên, hình</button></div>`).join('')}
+      <button class="tile wadd" data-on="add"><span class="ico">➕</span><b>Thêm bạn học</b></button>
     </div>`, {
     pick: id => { S.current = id; save(); STACK = []; go(Levels); },
-    add: () => go(NewProfile)
+    add: () => go(NewProfile),
+    edit: id => go(ProfileForm, id)
   }, { noProfile: true });
 }
-function NewProfile() {
-  let av = AVATARS[0], lv = 'L1';
-  show('Thêm bạn học', `
-    <div class="form">
+function NewProfile() { ProfileForm(); }
+/* Thêm bạn học mới (không có id) hoặc sửa tên và hình con vật của bạn đã có (có id) */
+function ProfileForm(id) {
+  const old = id ? S.profiles.find(p => p.id === id) : null;
+  if (id && !old) return back();
+  let av = old ? old.avatar : AVATARS[0], lv = old ? old.level : 'L1';
+  show(old ? 'Sửa bạn học' : 'Thêm bạn học', `
+    <div class="form pform">
+      <div class="pfprev"><span id="pfav">${av}</span><b id="pfnm">${old ? esc(old.name) : 'Tên của con'}</b></div>
       <label for="nm">Tên của con</label>
-      <input id="nm" type="text" maxlength="20" placeholder="Ví dụ: Bin" autocomplete="off">
+      <input id="nm" type="text" maxlength="20" placeholder="Ví dụ: Bin" autocomplete="off" value="${old ? esc(old.name) : ''}">
       <label>Chọn con vật</label>
-      <div class="pick" id="avs">${AVATARS.map((a, i) => `<button class="${i ? '' : 'sel'}" data-on="av" data-arg="${a}" aria-label="${a}">${a}</button>`).join('')}</div>
-      <label>Con đang học Level nào?</label>
-      <div class="pick lv" id="lvs">${LEVELS.map((l, i) => `<button class="${i ? '' : 'sel'}" data-on="lv" data-arg="${l.id}">${l.icon} <b>${l.name}</b><br><small>${l.age} tuổi · ${l.vi}</small></button>`).join('')}</div>
-      <div><button class="btn" data-on="ok">Bắt đầu học</button></div>
+      <div class="pick avs" id="avs">${AVATARS.map(a => `<button class="${a === av ? 'sel' : ''}" data-on="av" data-arg="${a}" aria-label="${a}">${a}</button>`).join('')}</div>
+      ${old ? '' : `<label>Con đang học Level nào?</label>
+      <div class="pick lv" id="lvs">${LEVELS.map((l, i) => `<button class="${i ? '' : 'sel'}" data-on="lv" data-arg="${l.id}">${l.icon} <b>${l.name}</b><br><small>${l.age} tuổi · ${l.vi}</small></button>`).join('')}</div>`}
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn" data-on="ok">${old ? '✔ Lưu thay đổi' : 'Bắt đầu học'}</button>${old ? '<button class="btn ghost" data-on="cancel">Hủy</button>' : ''}</div>
     </div>`, {
-    av: (a, el) => { av = a; $('#avs .sel').classList.remove('sel'); el.classList.add('sel'); },
+    av: (a, el) => { av = a; $('#avs .sel') && $('#avs .sel').classList.remove('sel'); el.classList.add('sel'); $('#pfav').textContent = a; },
     lv: (l, el) => { lv = l; $('#lvs .sel').classList.remove('sel'); el.classList.add('sel'); },
+    cancel: () => back(),
     ok: () => {
       const name = $('#nm').value.trim();
       if (!name) { $('#nm').focus(); toast('Nhập tên của con trước nhé'); return; }
+      if (old) { old.name = name; old.avatar = av; save(); toast('Đã lưu thay đổi'); return back(); }
       const p = { id: 'p' + Date.now(), name, avatar: av, level: lv, stars: {}, stickers: [], last: Date.now() };
       S.profiles.push(p); S.current = p.id; save(); STACK = []; go(Levels);
     }
   }, { noProfile: true });
-  setTimeout(() => $('#nm') && $('#nm').focus(), 50);
+  $('#nm').addEventListener('input', () => { $('#pfnm').textContent = $('#nm').value.trim() || 'Tên của con'; });
+  if (!old) setTimeout(() => $('#nm') && $('#nm').focus(), 50);
 }
-
 /* ================= LEVEL ================= */
 function levelStars(L, p = me()) { return Object.entries(p.stars).filter(([k]) => k.startsWith(L + '|')).reduce((a, [, v]) => a + v, 0); }
 /* Trang chính: hiện thẳng Level của con. Các Level khác nằm ở trang riêng (OtherLevels). */
@@ -288,11 +296,8 @@ function LevelPage(L, home = false) {
     html += pathCard(L) + reviewCard(L);
     h.step = () => runStep(L); h.review = () => startReview(L);
     if (l.kind === 'teen') { html += srsCard(L); h.srs = () => go(SrsReview, L); }
-    html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (isGameL(L) ? roomCard(L, h) : '') + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : `
-      <h2 class="sec">🖼️ Học qua tranh</h2>
-      <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button>
-        <button class="tile bodytile" data-on="scenes"><span class="ico">🖼️</span><b>Tranh khám phá</b><small>Phòng ngủ, nhà bếp, nông trại, sở thú… chạm đồ vật để nghe, rồi tìm trong tranh</small></button></div>
-      <h2 class="sec">📚 Bài học của con</h2>`);
+    /* 4.2: bài học lên trước; Học qua tranh và Phòng trò chơi nằm dưới phần bài học (xem cuối hàm) */
+    html += `<div class="grid wide homerow">${missionCard(P)}</div>` + (l.kind === 'teen' || L === 'L8' ? examTiles(L, h) : '') + (l.kind === 'teen' ? '<h2 class="sec">📚 Các Unit</h2>' : '<h2 class="sec">📚 Bài học của con</h2>');
     h.body = () => go(BodyHome);
     h.scenes = () => go(SceneHome);
     h.rewards = () => go(Rewards, 'box');
@@ -343,6 +348,11 @@ function LevelPage(L, home = false) {
     h.fill = () => go(FillGame, L);
     h.sent = () => go(SentGame, L);
   }
+  if (home && l.kind !== 'teen') html += `
+      <h2 class="sec">🖼️ Học qua tranh</h2>
+      <div class="grid wide"><button class="tile bodytile" data-on="body"><span class="ico">🧒</span><b>Cơ thể của bé</b><small>Tóc, mắt, mũi, tay, chân… chạm vào tranh để nghe</small></button>
+        <button class="tile bodytile" data-on="scenes"><span class="ico">🖼️</span><b>Tranh khám phá</b><small>Phòng ngủ, nhà bếp, nông trại, sở thú… chạm đồ vật để nghe, rồi tìm trong tranh</small></button></div>`;
+  if (home && isGameL(L)) html += roomCard(L, h);
   if (home) html += `<button class="otherbtn" data-on="others"><span>🗂️</span><span><b>Các Level khác</b><small>Bấm vào đây nếu muốn xem Level khác</small></span><i>›</i></button>`;
   show(home ? '🏠' : `${L} · ${l.name}`, html, h);
 }
@@ -1136,31 +1146,117 @@ const PTABS = [['kids', '👧', 'Các con'], ['gift', '🎁', 'Quà'], ['set', '
 const PSET_OPEN = new Set();
 const fold = (title, body, open) => `<details class="fold" ${open ? 'open' : ''}><summary>${title}</summary><div class="foldbody">${body}</div></details>`;
 
+/* ===== 4.2 Theo dõi kết quả học tập ===== */
+const dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const minsOf = (p, k) => Math.round(((p.sec || {})[k] || 0) / 60);
+/* n ngày liên tiếp, bắt đầu cách hôm nay `from` ngày */
+function spanOf(p, from, n) {
+  let act = 0, acts = 0, ok = 0, all = 0, sec = 0;
+  for (let i = from; i < from + n; i++) {
+    const k = dkey(dAgo(i)), c = (p.days || {})[k] || 0, t = (p.wk || {})[k] || [0, 0];
+    if (c) act++; acts += c; ok += t[0]; all += t[1]; sec += (p.sec || {})[k] || 0;
+  }
+  return { act, acts, ok, all, min: Math.round(sec / 60), pct: all ? Math.round(ok / all * 100) : null };
+}
+const arrow = (a, b, unit = '') => a > b ? `<em class="up">▲ ${a - b}${unit}</em>` : a < b ? `<em class="dn">▼ ${b - a}${unit}</em>` : '<em class="eq">＝</em>';
+function compareHtml(p) {
+  const a = spanOf(p, 0, 7), b = spanOf(p, 7, 7);
+  const row = (lab, x, y, unit) => `<tr><td>${lab}</td><td><b>${x}${unit}</b></td><td>${y}${unit}</td><td>${arrow(x, y)}</td></tr>`;
+  return `<table class="prog cmp"><tr><th></th><th>Tuần này</th><th>Tuần trước</th><th></th></tr>
+    ${row('Ngày học', a.act, b.act, '/7')}${row('Bài đã làm', a.acts, b.acts, '')}${row('Phút', a.min, b.min, '')}
+    <tr><td>Đúng ngay</td><td><b>${a.pct == null ? '—' : a.pct + '%'}</b></td><td>${b.pct == null ? '—' : b.pct + '%'}</td><td>${a.pct != null && b.pct != null ? arrow(a.pct, b.pct, '%') : ''}</td></tr></table>
+    <p class="cap" style="text-align:left">Số phút chỉ tính từ bản 4.2, khi con đang chạm vào màn hình. Những ngày trước đó chưa có số phút.</p>`;
+}
+function calHtml(p) {
+  const dow = (new Date().getDay() + 6) % 7, start = dAgo(dow + 21), tk = dkey();
+  let cells = '';
+  for (let i = 0; i < 28; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = dkey(d), n = (p.days || {})[k] || 0, fut = k > tk;
+    cells += `<button class="cd ${fut ? 'fut' : n >= 6 ? 'l3' : n >= 3 ? 'l2' : n >= 1 ? 'l1' : 'l0'} ${k === tk ? 'today' : ''}" ${fut ? 'disabled' : ''} data-on="day" data-arg="${p.id}|${k}" aria-label="${d.getDate()}/${d.getMonth() + 1}: ${n} bài">${d.getDate()}</button>`;
+  }
+  return `<div class="cal"><div class="calh">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<i>${x}</i>`).join('')}</div><div class="calg">${cells}</div></div>
+    <p class="cap" style="text-align:left">Ô càng đậm là ngày con làm càng nhiều bài. Chạm vào một ô để xem số bài và số phút.</p>`;
+}
+function weeksHtml(p) {
+  const w = Array.from({ length: 8 }, (_, i) => spanOf(p, 7 * (7 - i), 7)), mx = Math.max(1, ...w.map(x => x.acts));
+  return `<div class="ehist wkbars">${w.map((x, i) => `<span><b>${x.acts}</b><i style="--h:${Math.max(3, Math.round(x.acts / mx * 100))}%"></i>${i === 7 ? 'Nay' : '−' + (7 - i)}</span>`).join('')}</div>
+    <p class="cap" style="text-align:left">Số bài con làm mỗi tuần, 8 tuần gần nhất. “Nay” là 7 ngày vừa qua, “−1” là tuần trước đó.</p>`;
+}
+const CATS = [['Học từ và âm', '📖'], ['Trò chơi', '🎮'], ['Học qua tranh', '🖼️'], ['Truyện và bài đọc', '📚'], ['Luyện nói', '🎤'], ['Kiểm tra', '📝']];
+function catOf(k) {
+  if (/^(SCENE|BODY)\|/.test(k)) return 'Học qua tranh';
+  if (/^(EXAM|PLACE|MOCK)/i.test(k) || /\|(exam|place|mock)\b/i.test(k)) return 'Kiểm tra';
+  if (/\|(speak|say)$|\|hard\|/.test(k)) return 'Luyện nói';
+  if (/\|(story|read)$|\|dec\|/.test(k)) return 'Truyện và bài đọc';
+  if (/\|game\||\|abc\||\|(bubble|spy|shadow|count)$|\|snd\|game$/.test(k)) return 'Trò chơi';
+  return 'Học từ và âm';
+}
+function catsHtml(p) {
+  const n = {}; Object.keys(p.stars || {}).forEach(k => { const c = catOf(k); n[c] = (n[c] || 0) + 1; });
+  const mx = Math.max(1, ...CATS.map(([c]) => n[c] || 0)), tot = Object.keys(p.stars || {}).length;
+  if (!tot) return '<p class="cap">Chưa làm bài nào.</p>';
+  return `<div class="pskills">${CATS.map(([c, ico]) => `<div class="prow"><span>${ico} ${c}</span><span class="pbar"><i style="width:${Math.round((n[c] || 0) / mx * 100)}%"></i></span><b>${n[c] || 0}</b></div>`).join('')}</div>
+    <p class="cap" style="text-align:left">Số hoạt động khác nhau con đã hoàn thành (tổng ${tot}). Nhóm nào còn ít thì bố mẹ rủ con chơi thêm.</p>`;
+}
+function levelProgHtml(p) {
+  const L = p.level, l = lvl(L); if (!l) return '';
+  let units = []; try { units = unitsOf(L) || []; } catch (e) {}
+  const lk = Object.keys(p.stars || {}).filter(k => k.startsWith(L + '|')).length;
+  if (!units.length) return `<p><b>${esc(l.id)} · ${esc(l.name)}</b>: ${levelStars(L, p)} ⭐, đã làm ${lk} hoạt động.</p>`;
+  const per = units.map(u => { const st = unitSteps(L, u.n), d = st.filter(k => k in p.stars).length; return { n: u.n, name: u.name, d, t: st.length }; });
+  const doneU = per.filter(x => x.d === x.t).length, D = per.reduce((a, x) => a + x.d, 0), T = per.reduce((a, x) => a + x.t, 0) || 1;
+  return `<p><b>${esc(l.id)} · ${esc(l.name)}</b>: xong <b>${doneU}/${units.length}</b> Unit, ${D}/${T} bài.</p>
+    <span class="prog-bar"><i style="width:${Math.round(D / T * 100)}%"></i></span>
+    <div class="ubs">${per.map(x => `<span class="ub ${x.d === x.t ? 'full' : ''}" style="--p:${Math.round(x.d / (x.t || 1) * 100)}%" title="${esc(x.name)}">U${x.n}</span>`).join('')}</div>
+    <p class="cap" style="text-align:left">Màu xanh là Unit đã xong, màu vàng là đang học dở.</p>`;
+}
+function reportText(p) {
+  const a = spanOf(p, 0, 7), b = spanOf(p, 7, 7), l = lvl(p.level) || {}, hw = hardWords(p, 8);
+  return `Báo cáo English Kids: ${p.name} (${l.id || p.level} · ${l.name || ''})\n` +
+    `7 ngày qua: học ${a.act}/7 ngày, ${a.acts} bài${a.min ? `, ${a.min} phút` : ''}${a.pct != null ? `, trả lời đúng ngay ${a.pct}%` : ''}.\n` +
+    `7 ngày trước đó: ${b.act}/7 ngày, ${b.acts} bài.\n` +
+    `Chuỗi ${streak(p)} ngày · ${totalStars(p)} sao · ${rw(p).coins} xu · ${p.stickers.length} sticker.` +
+    (hw.length ? `\nCần luyện thêm: ${hw.join(', ')}.` : '');
+}
+const PKID_OPEN = new Set(); let PKID_INIT = false;
 function parentKid(p) {
   const l = lvl(p.level) || {}, per = LEVELS.map(x => { const ks = Object.keys(p.stars).filter(k => k.startsWith(x.id + '|')); return ks.length ? `<tr><td>${x.id} · ${esc(x.name)}</td><td>${ks.length} hoạt động</td><td>${levelStars(x.id, p)} ⭐</td></tr>` : ''; }).join('');
-  const ws = [...new Set(Object.values(p.weak || {}).flatMap(o => Object.keys(o)))], ex = examParentHtml(p);
+  const ws = [...new Set(Object.values(p.weak || {}).flatMap(o => Object.keys(o)))], ex = examParentHtml(p), wk = spanOf(p, 0, 7);
   const opt = l2 => `<option value="${l2.id}" ${l2.id === p.level ? 'selected' : ''}>${l2.id} · ${esc(l2.name)} (${esc(l2.vi)})</option>`;
-  return `<section class="pcard">
-    <div class="phead"><span class="pav">${p.avatar}</span><div><b>${esc(p.name)}</b><small>${esc(l.name || p.level)} · học lần cuối ${new Date(p.last).toLocaleDateString('vi-VN')}</small></div></div>
+  return `<details class="pcard pkid" data-id="${p.id}" ${PKID_OPEN.has(p.id) ? 'open' : ''}>
+    <summary class="phead"><span class="pav">${p.avatar}</span><div><b>${esc(p.name)}</b><small>${esc(l.name || p.level)} · 7 ngày qua: học ${wk.act}/7 ngày${wk.min ? `, ${wk.min} phút` : ''}</small></div></summary>
+    <div class="pbody">
+    <div class="ctrl" style="justify-content:flex-start"><button class="mini" data-on="pedit" data-arg="${p.id}">✏️ Sửa tên, hình</button> <button class="mini" data-on="prep" data-arg="${p.id}">📤 Sao chép báo cáo tuần</button></div>
     <div class="pstats"><span><b>${totalStars(p)}</b>⭐ sao</span><span><b>${rw(p).coins}</b>🪙 xu</span><span><b>${streak(p)}</b>🔥 ngày liền</span><span><b>${p.stickers.length}</b>🎟️ sticker</span></div>
     <label class="plv">Đang học Level
       <select class="lvsel" data-lv="${p.id}" aria-label="Level của ${esc(p.name)}">
         <optgroup label="3–10 tuổi">${LEVELS.filter(x => x.kind !== 'teen').map(opt).join('')}</optgroup>
         <optgroup label="11–18 tuổi (lớp 6–12)">${LEVELS.filter(x => x.kind === 'teen').map(opt).join('')}</optgroup>
       </select></label>
-    ${fold('📊 7 ngày qua', weekReport(p))}
+    ${fold('📊 7 ngày qua, so với tuần trước', weekReport(p) + compareHtml(p), true)}
+    ${fold('📅 4 tuần gần đây', calHtml(p))}
+    ${fold('📈 8 tuần gần đây', weeksHtml(p))}
+    ${fold('🎯 Tiến độ Level hiện tại', levelProgHtml(p))}
+    ${fold('🧩 Con hay học gì', catsHtml(p))}
     ${fold('📚 Kết quả theo Level', per ? `<table class="prog"><tr><th>Level</th><th>Đã làm</th><th>Sao</th></tr>${per}</table>` : '<p class="cap">Chưa làm bài nào.</p>')}
     ${ws.length ? fold(`❗ Từ hay chọn sai (${ws.length})`, `<p>${ws.slice(0, 30).map(esc).join(' · ')}</p>`) : ''}
     ${ex ? fold('📝 Xếp lớp và thi thử', ex.replace(/^<br>/, '')) : ''}
     ${fold('🗑️ Xóa dữ liệu', `<p class="cap" style="text-align:left">Không khôi phục được. Hãy cân nhắc trước khi bấm.</p><div class="ctrl" style="justify-content:flex-start"><button class="mini" data-on="reset" data-arg="${p.id}">Xóa điểm của ${esc(p.name)}</button> <button class="mini danger" data-on="del" data-arg="${p.id}">Xóa bạn học này</button></div>`)}
-  </section>`;
+    </div></details>`;
+}
+/* thẻ tổng quan: mỗi bạn một dòng */
+function overviewHtml() {
+  if (S.profiles.length < 2) return '';
+  return `<section class="pover"><b>Tổng quan 7 ngày qua</b><table class="prog"><tr><th>Bạn</th><th>Ngày học</th><th>Bài</th><th>Phút</th><th>Đúng</th></tr>${S.profiles.map(p => { const a = spanOf(p, 0, 7); return `<tr><td>${p.avatar} ${esc(p.name)}</td><td>${a.act}/7</td><td>${a.acts}</td><td>${a.min || '—'}</td><td>${a.pct == null ? '—' : a.pct + '%'}</td></tr>`; }).join('')}</table></section>`;
 }
 
 function parentPanel(tab, s) {
   if (tab === 'kids') {
     const hasData = S.profiles.some(p => Object.keys(p.stars || {}).length), days = s.lastBackup ? Math.floor((Date.now() - s.lastBackup) / 864e5) : -1;
     const nudge = hasData && (days < 0 || days >= 14) ? `<div class="note pnudge"><span><b>Bố mẹ nên sao lưu kết quả của các con.</b> ${days < 0 ? 'Chưa sao lưu lần nào.' : `Lần cuối cách đây ${days} ngày.`}</span><button class="btn sun" data-on="goset" data-arg="backup">💾 Sao lưu ngay</button></div>` : '';
-    return nudge + (S.profiles.length ? S.profiles.map(parentKid).join('') : '<p class="lead">Chưa có bạn học nào.</p>');
+    if (!PKID_INIT) { PKID_INIT = true; (S.profiles.length === 1 ? S.profiles : S.profiles.filter(p => p.id === S.current)).forEach(p => PKID_OPEN.add(p.id)); }
+    return nudge + overviewHtml() + (S.profiles.length ? S.profiles.map(parentKid).join('') : '<p class="lead">Chưa có bạn học nào.</p>');
   }
   if (tab === 'gift') return parentRewardsHtml().replace(/<h2 class="sec">[^<]*<\/h2>/, '');
   const soundH = () => `<div class="form">
@@ -1259,6 +1355,14 @@ function Parent() {
     <nav class="ptabs" role="tablist" aria-label="Các mục">${PTABS.map(([k, ico, t]) => `<button role="tab" aria-selected="${k === PTAB}" class="${k === PTAB ? 'on' : ''}" data-on="ptab" data-arg="${k}"><span>${ico}</span>${t}${badge(k)}</button>`).join('')}</nav>
     <div class="ppanel">${parentPanel(PTAB, s)}</div>`, {
     ptab: k => { PTAB = k; Parent(); window.scrollTo(0, 0); },
+    pedit: id => go(ProfileForm, id),
+    day: a => { const [pid, k] = a.split('|'), p = S.profiles.find(x => x.id === pid); if (p) toast(`${k.split('-').reverse().join('/')}: ${(p.days || {})[k] || 0} bài${minsOf(p, k) ? ', ' + minsOf(p, k) + ' phút' : ''}`); },
+    prep: async id => {
+      const p = S.profiles.find(x => x.id === id); if (!p) return; const text = reportText(p); let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+      if (ok) toast('Đã sao chép báo cáo. Dán vào Zalo hoặc tin nhắn để gửi.'); else prompt('Sao chép báo cáo này:', text);
+    },
     goset: k => { PTAB = 'set'; PSET_OPEN.add(k); Parent(); window.scrollTo(0, 0); },
     test: () => { sfx('ok'); speak('Hello! I am your English friend. Let\'s learn together!'); },
     word: w => speak(w, null, 0.85),
@@ -1310,6 +1414,7 @@ function Parent() {
     p.level = el.value; save(); toast(`${p.name} học ${el.value} từ bây giờ`); redo();
   });
   const on = (id, ev, f) => { const el = $(id); if (el) el[ev] = f; };
+  app.querySelectorAll('details.pkid').forEach(d => d.addEventListener('toggle', () => { d.open ? PKID_OPEN.add(d.dataset.id) : PKID_OPEN.delete(d.dataset.id); }));
   app.querySelectorAll('details.pf').forEach(d => d.addEventListener('toggle', () => { d.open ? PSET_OPEN.add(d.dataset.k) : PSET_OPEN.delete(d.dataset.k); }));
   on('#bkf', 'onchange', e => {
     const f = e.target.files[0]; if (!f) return;
@@ -1331,4 +1436,15 @@ function Parent() {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.IS_NATIVE) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+/* 4.2: đếm số giây con đang học mỗi ngày (chỉ khi màn hình mở, con vừa chạm trong 60 giây, và không ở Góc phụ huynh) */
+let LAST_ACT = Date.now(), SEC_TICK = 0;
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { LAST_ACT = Date.now(); }, { passive: true }));
+setInterval(() => {
+  const p = me(), top = STACK[STACK.length - 1];
+  if (!p || document.hidden || Date.now() - LAST_ACT > 60000) return;
+  if (top && ['Parent', 'ParentGate', 'PinSetup', 'ProfileForm'].includes(top.fn.name)) return;
+  p.sec = p.sec || {}; const k = dkey(); p.sec[k] = (p.sec[k] || 0) + 10;
+  if (++SEC_TICK % 3 === 0) save();
+}, 10000);
+
 go(me() ? Levels : Profiles);

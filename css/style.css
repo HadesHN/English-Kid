@@ -776,3 +776,48 @@ body.teen{--ink:#1f3a5c;--ink-soft:#4a6a8f;--desk:#f3f5f8;--sun:#f5b301;--text:#
 .grow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #e6e1f7;font-size:15px}
 .grow.edit{background:#f6f4ff;border-radius:12px;padding:10px;border:1px solid #dcd7f3}
 .grow.edit .addrw{width:100%}
+
+/* ===== 4.2 Bạn học: thẻ có nút sửa, form xem trước, 40 con vật ===== */
+.wcard{display:flex;flex-direction:column;gap:8px}
+.wcard .tile{flex:1}
+.wedit{align-self:center;padding:7px 14px;border-radius:99px;border:2px solid #d8d2f5;background:#fff;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+.wedit:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+.who .wadd{border-style:dashed;justify-content:center}
+.pfprev{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:20px;background:#efecff}
+.pfprev span{font-size:64px;line-height:1}
+.pfprev b{font-size:26px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.pick.avs{max-height:none;gap:8px}
+.pick.avs button{font-size:34px;width:58px;height:58px;border-radius:16px}
+@media (max-width:420px){.pick.avs{gap:6px}.pick.avs button{width:52px;height:52px;font-size:30px}}
+
+/* ===== 4.2 Theo dõi kết quả ===== */
+details.pcard.pkid{display:block;padding:0}
+.pkid>summary.phead{cursor:pointer;list-style:none;padding:14px;display:flex;align-items:center;gap:12px}
+.pkid>summary.phead::-webkit-details-marker{display:none}
+.pkid>summary.phead::after{content:"▾";margin-left:auto;color:#6b6590;transition:transform .15s}
+.pkid[open]>summary.phead::after{transform:rotate(180deg)}
+.pkid>summary:focus-visible{outline:3px solid #f5b301;outline-offset:-3px;border-radius:16px}
+.pkid .phead div{min-width:0}
+.pbody{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.pover{background:#fff;border:1px solid #dcd7f3;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pover .prog{width:100%}
+table.cmp td:nth-child(n+2),table.cmp th:nth-child(n+2){text-align:center}
+.up{font-style:normal;color:#1f7a45;font-weight:700}
+.dn{font-style:normal;color:#b3261e;font-weight:700}
+.eq{font-style:normal;color:#6b6590}
+.cal{display:flex;flex-direction:column;gap:4px}
+.calh,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calh i{font-style:normal;text-align:center;font-size:12px;color:#6b6590}
+.cd{aspect-ratio:1;border-radius:10px;border:1px solid #e1dcf5;background:#fff;font:inherit;font-size:13px;color:#2b2350;cursor:pointer;padding:0}
+.cd.l1{background:#d9f2e3;border-color:#bfe5cf}
+.cd.l2{background:#8fd4ab;border-color:#6fc293}
+.cd.l3{background:#2f9e66;border-color:#2f9e66;color:#fff;font-weight:700}
+.cd.fut{background:transparent;border-style:dashed;color:#bdb8d8;cursor:default}
+.cd.today{outline:3px solid #f5b301;outline-offset:1px}
+.wkbars{height:150px}
+.ubs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ub{min-width:38px;text-align:center;padding:5px 8px;border-radius:10px;font-size:13px;font-weight:700;background:linear-gradient(90deg,#ffe08a var(--p),#f1eefb var(--p));border:1px solid #e1dcf5;color:#2b2350}
+.ub.full{background:#2f9e66;border-color:#2f9e66;color:#fff}
+.pskills .prow{grid-template-columns:150px 1fr 34px}
+@media (max-width:420px){.pskills .prow{grid-template-columns:118px 1fr 30px;font-size:14px}}
+table.cmp{font-size:14px}table.cmp th,table.cmp td{padding:7px 6px;white-space:nowrap}table.cmp td:first-child{white-space:normal}

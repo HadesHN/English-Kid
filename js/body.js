@@ -26,7 +26,7 @@ const bodyPool = () => ['L1', 'L2'].includes(me().level) ? BODY.filter(x => x.ea
 const bodyAsk = x => `Where is the ${x.w}?`;
 
 /* hình bé (vẽ bằng SVG, chạy offline) */
-const BODY_ART = `
+const BODY_BOY = `
   <g stroke-linecap="round" stroke-linejoin="round">
     <path d="M160 250 L88 342 M240 250 L312 342" stroke="#f5c29b" stroke-width="28" fill="none"/>
     <g fill="#f5c29b"><circle cx="74" cy="360" r="26"/><circle cx="326" cy="360" r="26"/></g>
@@ -57,6 +57,14 @@ const BODY_ART = `
     <g fill="#f08a8a" opacity=".45"><circle cx="142" cy="175" r="15"/><circle cx="258" cy="175" r="15"/></g>
   </g>`;
 
+/* bé gái: cùng dáng, đổi tóc buộc hai bên, nơ, áo hồng và váy */
+const BODY_GIRL = BODY_BOY
+  .replace('fill="#7b6cf6"', 'fill="#ff7eb6"').replace('stroke="#3b2a9e" stroke-width="4"', 'stroke="#c2307a" stroke-width="4"')
+  .replace('<circle cx="200" cy="327" r="4" fill="#3b2a9e"/>', '')
+  .replace(/<path d="M152 355 H248[^>]*\/>/, '<path d="M150 352 H250 L284 432 H116 Z" fill="#a259e6"/><path d="M150 352 H250" stroke="#7d3fc4" stroke-width="5" fill="none"/>')
+  .replace('<path d="M152 106 q15 -10 30 0', '<path d="M120 80 C76 82 70 118 88 132 C104 120 112 108 124 100 Z M280 80 C324 82 330 118 312 132 C296 120 288 108 276 100 Z" fill="#5a3825"/><g fill="#ff4f9a"><circle cx="118" cy="96" r="7"/><circle cx="282" cy="96" r="7"/><ellipse cx="238" cy="52" rx="17" ry="10" transform="rotate(-20 238 52)"/><ellipse cx="266" cy="64" rx="17" ry="10" transform="rotate(30 266 64)"/><circle cx="252" cy="58" r="7"/></g><path d="M148 112 l-9 -7 M158 108 l-5 -10 M242 108 l5 -10 M252 112 l9 -7" stroke="#33261f" stroke-width="3.5" fill="none"/><path d="M152 106 q15 -10 30 0');
+const bodyArt = () => (me() && me().gender === 'girl') ? BODY_GIRL : BODY_BOY;
+
 /* o: { labels: hiện nhãn, on: từ đang chọn, dots: hiện chấm, ok / no / hint: từ cần tô } */
 function bodySvg(o) {
   const marks = BODY.map(x => {
@@ -73,7 +81,7 @@ function bodySvg(o) {
     if (cls || (o.dots && (!o.pool || o.pool.includes(x)))) out += `<circle class="bdot ${cls}" cx="${px}" cy="${py}" r="${cls ? 21 : 14}"/>`;
     return out;
   }).join('');
-  return `<svg class="bodysvg ${o.labels ? '' : 'nolabel'}" data-on="tap" viewBox="${o.labels ? '-98 22 596 572' : '30 30 340 562'}" role="img" aria-label="Tranh cơ thể của bé">${BODY_ART}${marks}</svg>`;
+  return `<svg class="bodysvg ${o.labels ? '' : 'nolabel'}" data-on="tap" viewBox="${o.labels ? '-98 22 596 572' : '30 30 340 562'}" role="img" aria-label="Tranh cơ thể của bé">${bodyArt()}${marks}</svg>`;
 }
 /* điểm chạm → bộ phận gần nhất (tính cả nhãn), xa quá thì bỏ qua */
 function bodyHit(e, list, labels) {
@@ -102,8 +110,13 @@ function BodyHome() {
     ['name', '🏷️', 'Đây là gì?', 'Nhìn chấm vàng, chọn đúng tên']
   ];
   if (micShown()) acts.push(['say', '🎤', 'Con nói tên', 'Nghe mẫu, nói theo, máy chấm']);
+  const g = me().gender === 'girl' ? 'girl' : 'boy';
   show('Cơ thể của bé', `
+    <div class="kidpick"><button class="kp ${g === 'boy' ? 'on' : ''}" data-on="kid" data-arg="boy"><span>👦</span>Bé trai</button><button class="kp ${g === 'girl' ? 'on' : ''}" data-on="kid" data-arg="girl"><span>👧</span>Bé gái</button></div>
+    <div class="bodyprev">${bodySvg({})}</div>
     <div class="grid wide">${acts.map(([m, ico, t, d]) => `<button class="tile" data-on="go" data-arg="${m}">${starStr(best(`BODY|${m}`))}<span class="ico">${ico}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`, {
+    tap: () => {},
+    kid: x => { me().gender = x; save(); redo(); },
     go: m => {
       if (m === 'learn') go(BodyLearn);
       else if (m === 'say') go(SpeakGame, bodyPool().map(x => ({ w: x.w, p: '' })), 'BODY|say', { model: 'auto', max: 8, title: 'Con nói tên' });

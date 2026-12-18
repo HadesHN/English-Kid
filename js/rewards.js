@@ -226,15 +226,21 @@ function Redeem(id) {
 }
 
 /* ================= PHỤ HUYNH: QUÀ THẬT ================= */
+let REDIT = null;   // id quà đang được sửa
 function parentRewardsHtml() {
   const rs = S.rewards || [];
   const pend = S.profiles.flatMap(p => (p.redeem || []).filter(r => r.status === 'pending').map(r => ({ p, r })));
   return `<h2 class="sec">🎁 Quà thật (đổi bằng 🪙 xu)</h2>
     <div class="form">
       <div class="note">Con kiếm xu khi học xong mỗi bài, xong nhiệm vụ hôm nay và khi có huy hiệu mới; con dùng xu mở hộp quà sticker hoặc đổi quà thật bố mẹ đặt ở đây. Nên chọn quà là <b>trải nghiệm cùng con</b> (đọc truyện, đi công viên) và luôn kèm lời khen về sự cố gắng. Gợi ý giá: con chăm học mỗi ngày kiếm khoảng 10–20 🪙.</div>
-      ${pend.length ? `<b>Quà con đang chờ trao:</b>${pend.map(({ p, r }) => `<div class="prow"><span>${p.avatar} ${esc(p.name)}: ${r.ico} ${esc(r.name)} (${r.cost} 🪙) · ${new Date(r.at).toLocaleDateString('vi-VN')}</span>
+      ${pend.length ? `<b>Quà con đang chờ trao:</b>${pend.map(({ p, r }) => `<div class="grow"><span>${p.avatar} ${esc(p.name)}: ${r.ico} ${esc(r.name)} (${r.cost} 🪙) · ${new Date(r.at).toLocaleDateString('vi-VN')}</span>
         <span><button class="mini" data-on="rgive" data-arg="${p.id}|${r.id}">✔ Đã trao</button> <button class="mini" data-on="rback" data-arg="${p.id}|${r.id}">Hoàn xu</button></span></div>`).join('')}` : ''}
-      ${rs.length ? `<b>Danh sách quà:</b>${rs.map(r => `<div class="prow"><span>${r.ico} ${esc(r.name)} — ${r.cost} 🪙</span><button class="mini" data-on="rdel" data-arg="${r.id}">Xóa</button></div>`).join('')}` : '<p class="cap" style="text-align:left">Chưa có quà nào.</p>'}
+      ${rs.length ? `<b>Danh sách quà:</b>${rs.map(r => r.id === REDIT ? `<div class="grow edit"><div class="addrw">
+          <select id="rei" aria-label="Hình quà">${[...new Set([r.ico, ...REWARD_ICONS])].map(i => `<option ${i === r.ico ? 'selected' : ''}>${i}</option>`).join('')}</select>
+          <input id="ren" type="text" maxlength="40" value="${esc(r.name)}" aria-label="Tên quà">
+          <input id="rec" type="number" min="1" max="999" value="${r.cost}" aria-label="Giá xu">
+          <button class="btn" data-on="rsave" data-arg="${r.id}">✔ Lưu</button><button class="btn ghost" data-on="rcancel">Hủy</button></div></div>`
+        : `<div class="grow"><span>${r.ico} ${esc(r.name)} — ${r.cost} 🪙</span><span><button class="mini" data-on="redit" data-arg="${r.id}">✏️ Sửa</button> <button class="mini" data-on="rdel" data-arg="${r.id}">Xóa</button></span></div>`).join('')}` : '<p class="cap" style="text-align:left">Chưa có quà nào.</p>'}
       <label>Thêm quà</label>
       <div class="addrw">
         <select id="rwi">${REWARD_ICONS.map(i => `<option>${i}</option>`).join('')}</select>
@@ -243,7 +249,7 @@ function parentRewardsHtml() {
         <button class="btn" data-on="radd">＋ Thêm</button>
       </div>
       <div class="ideas">Gợi ý: ${REWARD_IDEAS.map((x, j) => `<button class="mini" data-on="ridea" data-arg="${j}">${x[0]} ${esc(x[1])} · ${x[2]}🪙</button>`).join(' ')}</div>
-      ${S.profiles.length ? `<b>Xu của các con:</b>${S.profiles.map(p => { rw(p); return `<div class="prow"><span>${p.avatar} ${esc(p.name)}: ${p.coins} 🪙 · 🔥 ${streak(p)} ngày · ${p.badges.length} huy hiệu</span><span><button class="mini" data-on="rgift" data-arg="${p.id}">＋10 🪙 thưởng thêm</button></span></div>`; }).join('')}` : ''}
+      ${S.profiles.length ? `<b>Xu của các con:</b>${S.profiles.map(p => { rw(p); return `<div class="grow"><span>${p.avatar} ${esc(p.name)}: ${p.coins} 🪙 · 🔥 ${streak(p)} ngày · ${p.badges.length} huy hiệu</span><span><button class="mini" data-on="rgift" data-arg="${p.id}">＋10 🪙 thưởng thêm</button></span></div>`; }).join('')}` : ''}
     </div>`;
 }
 function parentRewardsHandlers() {
@@ -257,7 +263,16 @@ function parentRewardsHandlers() {
   return {
     radd: () => add($('#rwi').value, $('#rwn').value, $('#rwc').value),
     ridea: j => { const x = REWARD_IDEAS[+j]; add(x[0], x[1], x[2]); },
-    rdel: id => { S.rewards = (S.rewards || []).filter(r => r.id !== id); save(); redo(); },
+    redit: id => { REDIT = id; redo(); },
+    rcancel: () => { REDIT = null; redo(); },
+    rsave: id => {
+      const r = (S.rewards || []).find(x => x.id === id); if (!r) { REDIT = null; return redo(); }
+      const name = $('#ren').value.trim(), cost = Math.round(+$('#rec').value);
+      if (!name) return toast('Bố mẹ nhập tên quà nhé.');
+      if (!(cost >= 1 && cost <= 999)) return toast('Giá quà từ 1 đến 999 xu.');
+      r.ico = $('#rei').value; r.name = name; r.cost = cost; REDIT = null; save(); toast('Đã lưu thay đổi.'); redo();
+    },
+    rdel: id => { const r = (S.rewards || []).find(x => x.id === id); if (r && !confirm(`Xóa quà "${r.name}"?`)) return; S.rewards = (S.rewards || []).filter(x => x.id !== id); if (REDIT === id) REDIT = null; save(); redo(); },
     rgive: a => { const { r } = find(a); if (r) { r.status = 'given'; r.done = Date.now(); save(); redo(); } },
     rback: a => { const { p, r } = find(a); if (r && confirm(`Hoàn ${r.cost} xu cho ${p.name} và hủy quà "${r.name}"?`)) { r.status = 'refunded'; p.coins += r.cost; save(); redo(); } },
     rgift: id => { const p = rw(S.profiles.find(x => x.id === id)); p.coins += 10; save(); toast(`Đã thưởng thêm 10 🪙 cho ${p.name}.`); redo(); }

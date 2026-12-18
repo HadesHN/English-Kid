@@ -582,7 +582,7 @@ function weekReport(p) {
 /* ================= KẾT QUẢ ================= */
 /* chọn sai chữ cái liên tục: chỉ nhắc bằng lời nếu lần nhắc trước đã cách 2,5 giây (tránh nói dồn) */
 function tileNo() { if (Date.now() - GAME_FB_AT > 2500) sayGame('gTile'); }
-function finish(key, stars, again, quiet) {
+function finish(key, stars, again, quiet, more) {
   const p = rw(me()); const before = totalStars(p), isNew = !(key in p.stars);
   if (stars > (p.stars[key] || 0)) p.stars[key] = stars;
   const after = totalStars(p);
@@ -603,8 +603,8 @@ function finish(key, stars, again, quiet) {
       <h2>${msg}</h2>
       <p class="lead">${after > before ? `+${after - before} ⭐ · ` : ''}Tổng cộng ${after} ⭐${R.free.length ? '' : ` · còn ${5 - after % 5} ⭐ nữa được tặng sticker`}</p>
       ${rewardWinHtml(R, p)}
-      <div class="ctrl"><button class="btn ghost" data-on="again">↻ Chơi lại</button>${p.coins >= BOX_COST ? '<button class="btn sun" data-on="gift">🎁 Mở quà</button>' : ''}<button class="btn ${nx ? 'ghost' : ''}" data-on="next">Tiếp tục</button>${nx ? '<button class="btn" data-on="step">Bài tiếp theo ▶</button>' : ''}</div>
-    </div>`, { again: () => { STACK.pop(); go(...again); }, next: () => back(), step: () => runStep(L0), gift: () => { STACK.pop(); go(Rewards, 'box'); } });
+      <div class="ctrl"><button class="btn ghost" data-on="again">↻ Chơi lại</button>${p.coins >= BOX_COST ? '<button class="btn sun" data-on="gift">🎁 Mở quà</button>' : ''}<button class="btn ${nx ? 'ghost' : ''}" data-on="next">Tiếp tục</button>${more ? `<button class="btn sun" data-on="more">${esc(more.label)}</button>` : ''}${nx ? '<button class="btn" data-on="step">Bài tiếp theo ▶</button>' : ''}</div>
+    </div>`, { more: () => { STACK.pop(); go(...more.go); }, again: () => { STACK.pop(); go(...again); }, next: () => back(), step: () => runStep(L0), gift: () => { STACK.pop(); go(Rewards, 'box'); } });
   const top = STACK[STACK.length - 1];
   if (top) { top.fn = render; top.args = []; }
   render();
@@ -1131,7 +1131,9 @@ function PinSetup(change) {
 /* ================= GÓC PHỤ HUYNH (2.8) =================
    5 mục chuyển nhanh: Các con · Quà · Âm thanh · Micro · Khác. Mỗi lần chỉ vẽ một mục. */
 let PTAB = 'kids';
-const PTABS = [['kids', '👧', 'Các con'], ['gift', '🎁', 'Quà'], ['sound', '🔊', 'Âm thanh'], ['mic', '🎤', 'Micro'], ['more', '⚙️', 'Khác']];
+/* 4.1: 3 mục. Cài đặt gom Mã PIN · Sao lưu · Âm thanh · Micro · Lời khuyên; "Đổi bạn học" nằm ngay đầu trang */
+const PTABS = [['kids', '👧', 'Các con'], ['gift', '🎁', 'Quà'], ['set', '⚙️', 'Cài đặt']];
+const PSET_OPEN = new Set();
 const fold = (title, body, open) => `<details class="fold" ${open ? 'open' : ''}><summary>${title}</summary><div class="foldbody">${body}</div></details>`;
 
 function parentKid(p) {
@@ -1155,9 +1157,13 @@ function parentKid(p) {
 }
 
 function parentPanel(tab, s) {
-  if (tab === 'kids') return S.profiles.length ? S.profiles.map(parentKid).join('') : '<p class="lead">Chưa có bạn học nào.</p>';
+  if (tab === 'kids') {
+    const hasData = S.profiles.some(p => Object.keys(p.stars || {}).length), days = s.lastBackup ? Math.floor((Date.now() - s.lastBackup) / 864e5) : -1;
+    const nudge = hasData && (days < 0 || days >= 14) ? `<div class="note pnudge"><span><b>Bố mẹ nên sao lưu kết quả của các con.</b> ${days < 0 ? 'Chưa sao lưu lần nào.' : `Lần cuối cách đây ${days} ngày.`}</span><button class="btn sun" data-on="goset" data-arg="backup">💾 Sao lưu ngay</button></div>` : '';
+    return nudge + (S.profiles.length ? S.profiles.map(parentKid).join('') : '<p class="lead">Chưa có bạn học nào.</p>');
+  }
   if (tab === 'gift') return parentRewardsHtml().replace(/<h2 class="sec">[^<]*<\/h2>/, '');
-  if (tab === 'sound') return `<div class="form">
+  const soundH = () => `<div class="form">
       <label for="vc">Giọng đọc</label>
       <select id="vc"><option value="">Tự chọn</option>${VOICES.map(v => `<option ${v.name === s.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
       <label for="rt">Tốc độ đọc: <span id="rtv">${s.rate}</span></label>
@@ -1175,7 +1181,7 @@ function parentPanel(tab, s) {
       ${viVoice() ? '' : fold('Máy chưa có giọng tiếng Việt: cách cài', 'Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → Công cụ của Google → tải “Tiếng Việt”.<br>iPad/iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt.<br>Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → Tiếng Việt.<br>Khi chưa có, lời khen sẽ bằng tiếng Anh.')}
       ${IS_IOS ? fold('iPhone/iPad không có tiếng?', '1. Gạt tắt <b>chế độ im lặng</b> và tăng âm lượng.<br>2. Chạm vào màn hình một lần rồi bấm 🔊: iPhone chỉ phát tiếng sau khi đã chạm.<br>3. Tiếng rất nhỏ sau khi dùng 🎤: khóa màn hình rồi mở lại, hoặc tải lại trang.<br>4. Cài giọng: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói.<br>5. Nên mở bằng <b>Safari</b> và cập nhật iOS mới nhất.') : ''}
     </div>`;
-  if (tab === 'mic') return micShown() ? `<div class="form">
+  const micH = () => micShown() ? `<div class="form">
       <p class="cap" id="micst" style="text-align:left">${micStatusText()}</p>
       <label for="mm">Chế độ</label>
       <select id="mm">
@@ -1199,17 +1205,25 @@ function parentPanel(tab, s) {
       ${fold('Máy nghe và lưu những gì?', 'Con bấm 🎤 và nói; trình duyệt nhận dạng giọng nói rồi app so với từ hoặc câu mẫu để báo <b>đúng, gần đúng, chưa đúng</b>.<br>App <b>không ghi âm và không lưu giọng nói</b>, chỉ lưu danh sách từ con hay đọc chưa đúng, ngay trên máy này.<br>Nếu máy không chấm được ngay trên máy, trình duyệt gửi âm thanh tới dịch vụ nhận dạng của hãng (Google với Chrome, Microsoft với Edge, Apple với Safari) và cần internet. Bố mẹ cân nhắc trước khi chọn chế độ “Bật: chấm trên máy nếu được…”. Muốn không gửi gì ra ngoài, chọn “chỉ chấm trên máy”.')}
       ${S.profiles.map(p => { const hw = hardWords(p, 20); return hw.length ? `<div class="note"><b>${p.avatar} ${esc(p.name)} cần luyện thêm:</b> ${chips(hw)} <button class="mini" data-on="mclr" data-arg="${p.id}">Xóa danh sách</button></div>` : ''; }).join('')}
     </div>` : '<div class="note">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở app bằng Chrome hoặc Edge trên máy tính, hoặc Safari trên iPad/iPhone.</div>';
-  return `<div class="form">
-      <div class="ctrl" style="justify-content:flex-start"><button class="btn ghost" data-on="who">👥 Đổi bạn học</button><button class="btn ghost" data-on="pin">🔒 Đổi mã PIN</button></div>
-      ${fold('💾 Sao lưu và khôi phục', `<p class="cap" style="text-align:left">Kết quả của các con chỉ nằm trên máy này. Sao lưu để không mất khi đổi máy, cài lại app hoặc xóa dữ liệu trình duyệt.<br>${s.lastBackup ? 'Lần sao lưu gần nhất: <b>' + esc(new Date(s.lastBackup).toLocaleString('vi-VN')) + '</b>' : '<b>Chưa sao lưu lần nào.</b>'}</p>
+  const pinH = () => `<p class="cap" style="text-align:left">Mã 4 số để con không tự vào Góc phụ huynh chỉnh xu, quà và kết quả học. Đừng cho con xem mã.</p>
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn ghost" data-on="pin">🔒 Đổi mã PIN</button></div>`;
+  const backupH = () => `<p class="cap" style="text-align:left">Kết quả của các con chỉ nằm trên máy này. Sao lưu để không mất khi đổi máy, cài lại app hoặc xóa dữ liệu trình duyệt.<br>${s.lastBackup ? 'Lần sao lưu gần nhất: <b>' + esc(new Date(s.lastBackup).toLocaleString('vi-VN')) + '</b>' : '<b>Chưa sao lưu lần nào.</b>'}</p>
         <div class="ctrl" style="justify-content:flex-start"><button class="btn sun" data-on="bkcopy">📋 Sao chép mã sao lưu</button><button class="btn ghost" data-on="bkfile">⬇️ Tải file sao lưu</button></div>
         <p class="cap" style="text-align:left">Cách dễ nhất: bấm “Sao chép mã”, rồi dán vào ghi chú hoặc tin nhắn gửi cho chính mình (Zalo, Messenger, email).</p>
         <label for="bkt">Khôi phục: dán mã sao lưu vào đây</label>
         <textarea id="bkt" rows="4" placeholder="EK1:…" style="width:100%"></textarea>
         <div class="ctrl" style="justify-content:flex-start"><button class="btn" data-on="bkrestore">📥 Khôi phục từ mã</button><label class="btn ghost" style="cursor:pointer">📂 Chọn file<input id="bkf" type="file" accept=".txt,text/plain" hidden></label></div>
-        <p class="cap" style="text-align:left">Khôi phục sẽ thay toàn bộ kết quả trên máy này bằng bản sao lưu. Máy sẽ giữ lại bản cũ một lần để đề phòng.</p>`)}
-      ${fold('💡 Lời khuyên cho bố mẹ', 'Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi), 15–20 phút (6–10 tuổi) hoặc 20–30 phút (11 tuổi trở lên). Bé dưới 6 tuổi luôn cần có người lớn ngồi cùng.<br>App dùng để ôn ở nhà, không thay cho giờ học trên lớp.<br>Kết quả lưu ngay trên trình duyệt của máy này. Nếu xóa dữ liệu trình duyệt thì kết quả cũng mất.', true)}
-    </div>`;
+        <p class="cap" style="text-align:left">Khôi phục sẽ thay toàn bộ kết quả trên máy này bằng bản sao lưu. Máy sẽ giữ lại bản cũ một lần để đề phòng.</p>`;
+  const tipsH = () => 'Mỗi ngày chỉ nên học 10–15 phút (3–5 tuổi), 15–20 phút (6–10 tuổi) hoặc 20–30 phút (11 tuổi trở lên). Bé dưới 6 tuổi luôn cần có người lớn ngồi cùng.<br>App dùng để ôn ở nhà, không thay cho giờ học trên lớp.<br>Kết quả lưu ngay trên trình duyệt của máy này. Nếu xóa dữ liệu trình duyệt thì kết quả cũng mất, nên hãy sao lưu thường xuyên.';
+  const bkDays = s.lastBackup ? Math.floor((Date.now() - s.lastBackup) / 864e5) : -1;
+  const sections = [
+    ['pin', '🔒', 'Mã PIN', s.pin ? 'Đã đặt' : 'Chưa đặt', pinH()],
+    ['backup', '💾', 'Sao lưu và khôi phục', bkDays < 0 ? '<em class="warn">Chưa sao lưu</em>' : bkDays === 0 ? 'Đã sao lưu hôm nay' : `Sao lưu ${bkDays} ngày trước`, backupH()],
+    ['sound', '🔊', 'Âm thanh', `Tốc độ đọc ${s.rate}${s.sfx ? ' · có tiếng “ting”' : ' · tắt tiếng “ting”'}`, soundH()],
+    ['mic', '🎤', 'Micro', micShown() ? (s.mic ? 'Đang bật' : 'Đang tắt') : 'Máy này chưa hỗ trợ', micH()],
+    ['tips', '💡', 'Lời khuyên cho bố mẹ', '', tipsH()]
+  ];
+  return `<div class="pset">${sections.map(([k, ico, t, st, body]) => `<details class="fold pf" data-k="${k}" ${PSET_OPEN.has(k) ? 'open' : ''}><summary><span class="pfi">${ico}</span><span class="pft"><b>${t}</b>${st ? `<small>${st}</small>` : ''}</span></summary><div class="foldbody">${body}</div></details>`).join('')}</div>`;
 }
 
 /* Sao lưu: mã "EK1:" + dữ liệu mã hóa base64 (chỉ để không bị tin nhắn làm hỏng, không phải mật mã) */
@@ -1236,11 +1250,16 @@ function restoreBackup(text) {
 }
 
 function Parent() {
-  const s = S.settings, kids = S.profiles.length;
+  const s = S.settings, kids = S.profiles.length, cur = me();
+  if (!PTABS.some(t => t[0] === PTAB)) PTAB = 'kids';
+  const pend = S.profiles.reduce((n, p) => n + (p.redeem || []).filter(r => r.status === 'pending').length, 0);
+  const badge = k => k === 'kids' && kids ? ` <i>${kids}</i>` : k === 'gift' && pend ? ` <i title="Quà đang chờ trao">${pend}</i>` : '';
   show('Góc phụ huynh', `
-    <nav class="ptabs" role="tablist" aria-label="Các mục">${PTABS.map(([k, ico, t]) => `<button role="tab" aria-selected="${k === PTAB}" class="${k === PTAB ? 'on' : ''}" data-on="ptab" data-arg="${k}"><span>${ico}</span>${t}${k === 'kids' && kids ? ` <i>${kids}</i>` : ''}</button>`).join('')}</nav>
+    <div class="pwho">${cur ? `<span class="pav">${cur.avatar}</span><div><small>Đang học</small><b>${esc(cur.name)}</b></div>` : '<div><small>Chưa chọn bạn học</small></div>'}<button class="btn" data-on="who">👥 Đổi bạn học</button></div>
+    <nav class="ptabs" role="tablist" aria-label="Các mục">${PTABS.map(([k, ico, t]) => `<button role="tab" aria-selected="${k === PTAB}" class="${k === PTAB ? 'on' : ''}" data-on="ptab" data-arg="${k}"><span>${ico}</span>${t}${badge(k)}</button>`).join('')}</nav>
     <div class="ppanel">${parentPanel(PTAB, s)}</div>`, {
     ptab: k => { PTAB = k; Parent(); window.scrollTo(0, 0); },
+    goset: k => { PTAB = 'set'; PSET_OPEN.add(k); Parent(); window.scrollTo(0, 0); },
     test: () => { sfx('ok'); speak('Hello! I am your English friend. Let\'s learn together!'); },
     word: w => speak(w, null, 0.85),
     mtest: async (_, el) => {
@@ -1265,7 +1284,7 @@ function Parent() {
       const code = backupCode(), t = $('#bkt'); let ok = false;
       try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
       if (!ok) { t.value = code; t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
-      S.settings.lastBackup = Date.now(); save();
+      if (ok) { S.settings.lastBackup = Date.now(); save(); }
       toast(ok ? 'Đã sao chép. Dán vào nơi an toàn nhé.' : 'Không tự sao chép được. Mã đang hiện trong ô, hãy chọn hết rồi sao chép.');
       if (!ok) t.value = code; else redo();
     },
@@ -1291,6 +1310,7 @@ function Parent() {
     p.level = el.value; save(); toast(`${p.name} học ${el.value} từ bây giờ`); redo();
   });
   const on = (id, ev, f) => { const el = $(id); if (el) el[ev] = f; };
+  app.querySelectorAll('details.pf').forEach(d => d.addEventListener('toggle', () => { d.open ? PSET_OPEN.add(d.dataset.k) : PSET_OPEN.delete(d.dataset.k); }));
   on('#bkf', 'onchange', e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
